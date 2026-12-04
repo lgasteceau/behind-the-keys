@@ -1,9 +1,14 @@
 import * as Tone from "tone";
 import pianoSamples from "../../public/piano-samples.json";
-import { midiToNoteName } from "./musicTheory";
+import { beatDurationMs, DEFAULT_BPM, midiToNoteName } from "./musicTheory";
 
 let masterGain: Tone.Gain | undefined;
 let masterLevel = 1;
+let bpm = DEFAULT_BPM;
+
+export function setBpm(value: number): void {
+  bpm = value;
+}
 
 export function setMasterVolume(percent: number): void {
   masterLevel = percent / 100;
@@ -87,22 +92,71 @@ export async function playChord(midis: readonly number[], signal?: AbortSignal):
   }, true);
 }
 
+const SIXTEENTH_BEATS = 0.25;
+const CADENCE_BEATS = 2;
+const MEASURE_BEATS = 4;
+
+async function playTimedSteps(
+  stepCount: number,
+  beatsPerStep: number,
+  signal: AbortSignal | undefined,
+  onStep: (sampler: Tone.Sampler, index: number, start: number, duration: number) => void,
+): Promise<void> {
+  if (stepCount === 0 || signal?.aborted) return;
+  await initializeAudio();
+  const sampler = piano;
+  if (!sampler || signal?.aborted) return;
+
+  const context = Tone.getContext();
+
+  await new Promise<void>((resolve, reject) => {
+    let index = 0;
+    let start = Tone.now();
+    let timer: number | undefined;
+
+    function cleanup() {
+      if (timer !== undefined) context.clearTimeout(timer);
+      signal?.removeEventListener("abort", stop);
+    }
+
+    function stop() {
+      cleanup();
+      resolve();
+    }
+
+    const tick = () => {
+      timer = undefined;
+      if (signal?.aborted || index === stepCount) {
+        stop();
+        return;
+      }
+
+      try {
+        // Read the latest tempo for each new subdivision, chord or measure.
+        const duration = beatDurationMs(bpm, beatsPerStep) / 1000;
+        onStep(sampler, index, start, duration);
+        if (signal?.aborted) return;
+        index++;
+        // Keep the audio timeline steady. Skip a stale deadline after a suspended tab wakes.
+        const now = Tone.now();
+        start = Math.max(start + duration, now);
+        timer = context.setTimeout(tick, start - now);
+      } catch (error) {
+        cleanup();
+        reject(error);
+      }
+    };
+
+    signal?.addEventListener("abort", stop, { once: true });
+    tick();
+  });
+}
+
 export async function playArpeggio(midis: readonly number[], signal?: AbortSignal): Promise<void> {
   const notes = midis.map(midiToNoteName);
-  if (!notes.length) return;
-
-  await playWithPiano((sampler) => {
-    if (signal?.aborted) return;
-    const start = Tone.now();
-    notes.forEach((note, index) => {
-      const offset = index * 0.15;
-      const attack = () => {
-        if (!signal?.aborted) sampler.triggerAttackRelease(note, 0.34, start + offset, naturalVelocity());
-      };
-      if (signal && index > 0) Tone.getContext().setTimeout(attack, offset);
-      else attack();
-    });
-  }, true);
+  await playTimedSteps(notes.length, SIXTEENTH_BEATS, signal, (sampler, index, start, duration) => {
+    sampler.triggerAttackRelease(notes[index], duration * 2, start, naturalVelocity());
+  });
 }
 
 export async function playChordSequence<T>(
@@ -111,36 +165,21 @@ export async function playChordSequence<T>(
   onStep: (step: T) => void,
   signal: AbortSignal,
 ): Promise<void> {
-  await initializeAudio();
-  for (const step of steps) {
-    if (signal.aborted) return;
-    onStep(step);
-    await playChord(getMidis(step));
-    await new Promise<void>((resolve) => setTimeout(resolve, 850));
-  }
+  const chords = steps.map((step) => getMidis(step).map(midiToNoteName));
+  await playTimedSteps(chords.length, CADENCE_BEATS, signal, (sampler, index, start, duration) => {
+    sampler.triggerAttackRelease(chords[index], duration * 0.85, start, naturalVelocity());
+    onStep(steps[index]);
+  });
 }
 
 export async function playPreludeArpeggio(midis: readonly number[], signal: AbortSignal): Promise<void> {
   const notes = midis.map(midiToNoteName);
-  await playWithPiano((sampler) => {
-    if (signal.aborted) return;
-    const context = Tone.getContext();
-    const start = Tone.now();
-    const sixteenth = 0.15;
-    notes.forEach((note, index) => {
-      const beat = index % 8;
-      // The bass and inner voice ring under each sixteenth-note figure.
-      const duration = beat === 0 ? 8 * sixteenth : beat === 1 ? 7 * sixteenth : sixteenth;
-      const offset = index * sixteenth;
-      const attack = () => {
-        if (!signal.aborted) {
-          sampler.triggerAttackRelease(note, duration, start + offset, naturalVelocity());
-        }
-      };
-      if (index === 0) attack();
-      else context.setTimeout(attack, offset);
-    });
-  }, true);
+  await playTimedSteps(notes.length, SIXTEENTH_BEATS, signal, (sampler, index, start, duration) => {
+    const beat = index % 8;
+    // The bass and inner voice ring under each sixteenth-note figure.
+    const length = beat === 0 ? 8 : beat === 1 ? 7 : 1;
+    sampler.triggerAttackRelease(notes[index], duration * length, start, naturalVelocity());
+  });
 }
 
 export async function playAccompaniment(
@@ -148,44 +187,18 @@ export async function playAccompaniment(
   onStep: (index: number) => void,
   signal: AbortSignal,
 ): Promise<void> {
+  if (chords.length === 0) return;
   const progression = chords.map((chord) => chord.map(midiToNoteName));
-  await initializeAudio();
-  const sampler = piano;
-  if (!sampler || signal.aborted || progression.length === 0) return;
+  let playing: string[] | undefined;
 
-  const context = Tone.getContext();
-  const measure = 2.4;
-
-  await new Promise<void>((resolve, reject) => {
-    let index = 0;
-    let timer: number | undefined;
-    let playing: string[] = [];
-    let start = Tone.now();
-
-    const stop = () => {
-      if (timer !== undefined) context.clearTimeout(timer);
-      signal.removeEventListener("abort", stop);
-      sampler.triggerRelease(playing);
-      resolve();
-    };
-
-    const playMeasure = () => {
-      try {
-        playing = progression[index];
-        sampler.triggerAttackRelease(playing, measure - 0.25, start, 0.44);
-        onStep(index);
-        index = (index + 1) % progression.length;
-        start += measure;
-        // A sleeping tab may miss a measure. Resume from the current audio time.
-        start = Math.max(start, Tone.now());
-        timer = context.setTimeout(playMeasure, start - Tone.now());
-      } catch (error) {
-        signal.removeEventListener("abort", stop);
-        reject(error);
-      }
-    };
-
-    signal.addEventListener("abort", stop, { once: true });
-    playMeasure();
-  });
+  try {
+    await playTimedSteps(Infinity, MEASURE_BEATS, signal, (sampler, index, start, duration) => {
+      const chord = index % progression.length;
+      playing = progression[chord];
+      sampler.triggerAttackRelease(playing, duration - 0.25, start, 0.44);
+      onStep(chord);
+    });
+  } finally {
+    if (playing) piano?.triggerRelease(playing);
+  }
 }

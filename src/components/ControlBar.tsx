@@ -3,6 +3,7 @@ import { AudioLines, ListMusic, Repeat2, ScanLine, Square } from "lucide-react";
 import type { Inversion, TriadQuality } from "@/lib/musicTheory";
 import { formatNoteText } from "@/lib/noteDisplay";
 import { useMusicStore } from "@/store/useMusicStore";
+import { TempoStepper } from "./TempoStepper";
 
 export type LessonControls =
   | { quality?: TriadQuality; onQuality: (quality: TriadQuality) => void }
@@ -50,16 +51,19 @@ export function ControlBar({ controls, hasNotes, onPlayChord, onPlayArpeggio, au
     <footer className="lesson-footer">
       <div className="footer-controls">
         {"onLoop" in controls ? (
-          <button
-            type="button"
-            className="segment"
-            aria-pressed={controls.loopRunning}
-            title={controls.loopLoading ? t.cancelLoading : controls.loopRunning ? t.stopLoop : t.startLoop}
-            onClick={controls.onLoop}
-          >
-            {controls.loopRunning ? <Square aria-hidden size={15} /> : <Repeat2 aria-hidden size={15} />}
-            {t.loop}
-          </button>
+          <>
+            <button
+              type="button"
+              className="segment"
+              aria-pressed={controls.loopRunning}
+              title={controls.loopLoading ? t.cancelLoading : controls.loopRunning ? t.stopLoop : t.startLoop}
+              onClick={controls.onLoop}
+            >
+              {controls.loopRunning ? <Square aria-hidden size={15} /> : <Repeat2 aria-hidden size={15} />}
+              {t.loop}
+            </button>
+            <TempoStepper />
+          </>
         ) : "degrees" in controls ? (
           <Selections label={formatNoteText(t.majorDegrees, notation)} options={controls.degrees} />
         ) : "chords" in controls ? (

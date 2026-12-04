@@ -3,7 +3,7 @@ import { useMusicStore } from "./useMusicStore";
 
 const preferencesKey = "behind-the-keys:preferences";
 
-describe("language and note naming preferences", () => {
+describe("music preferences", () => {
   beforeEach(() => {
     const values = new Map<string, string>();
     vi.stubGlobal("localStorage", {
@@ -42,6 +42,31 @@ describe("language and note naming preferences", () => {
     music.setNotation("cde");
     music.setLocale("en");
     expect(useMusicStore.getState()).toMatchObject({ locale: "en", notation: "cde", masterVolume: 72 });
+  });
+
+  it("defaults to 90 BPM for existing preferences and restores the updated tempo", () => {
+    localStorage.setItem(preferencesKey, JSON.stringify({ locale: "en", notation: "doremi", masterVolume: 65 }));
+    const music = useMusicStore.getState();
+    music.loadPreferences();
+    expect(useMusicStore.getState().bpm).toBe(90);
+
+    music.setBpm(112);
+    music.setMasterVolume(72);
+    useMusicStore.setState(useMusicStore.getInitialState());
+    music.loadPreferences();
+    expect(useMusicStore.getState()).toMatchObject({ bpm: 112, locale: "en", notation: "doremi", masterVolume: 72 });
+  });
+
+  it("clamps tempo to 50–160 BPM and ignores non-finite updates", () => {
+    const music = useMusicStore.getState();
+    music.setBpm(20);
+    expect(useMusicStore.getState().bpm).toBe(50);
+    music.setBpm(200);
+    music.setBpm(Number.NaN);
+    expect(useMusicStore.getState().bpm).toBe(160);
+    localStorage.setItem(preferencesKey, JSON.stringify({ bpm: "80" }));
+    music.loadPreferences();
+    expect(useMusicStore.getState().bpm).toBe(90);
   });
 
   it("restores the existing English notation preference for French users", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHORDS, INTERVALS, SCALES, buildChord, buildMajorScale, buildSeventhChord, buildTriad, getDiatonicTriad, getMajorPentatonicMidis, identifyChord, inferProgressionDegrees, linkChordVoices, linkTriadVoices, midiToNoteName, noteNameToMidi, semitonesBetween, transposeMidi } from "./musicTheory";
+import { CHORDS, INTERVALS, SCALES, beatDurationMs, buildChord, buildMajorScale, buildSeventhChord, buildTriad, getDiatonicTriad, getMajorPentatonicMidis, identifyChord, inferProgressionDegrees, linkChordVoices, linkTriadVoices, midiToNoteName, noteNameToMidi, semitonesBetween, transposeMidi } from "./musicTheory";
 
 describe("conversion des notes MIDI et de leurs noms", () => {
   it.each([
@@ -314,17 +314,17 @@ describe("accords du Répertoire", () => {
 
 describe("gammes du Répertoire", () => {
   it.each([
-    ["major", "tonal", [0, 2, 4, 5, 7, 9, 11]],
-    ["natural-minor", "tonal", [0, 2, 3, 5, 7, 8, 10]],
-    ["harmonic-minor", "tonal", [0, 2, 3, 5, 7, 8, 11]],
-    ["melodic-minor", "tonal", [0, 2, 3, 5, 7, 9, 11]],
-    ["major-pentatonic", "improvisation", [0, 2, 4, 7, 9]],
-    ["minor-pentatonic", "improvisation", [0, 3, 5, 7, 10]],
-    ["blues", "improvisation", [0, 3, 5, 6, 7, 10]],
-    ["dorian", "modal", [0, 2, 3, 5, 7, 9, 10]],
-    ["phrygian", "modal", [0, 1, 3, 5, 7, 8, 10]],
-    ["lydian", "modal", [0, 2, 4, 6, 7, 9, 11]],
-    ["mixolydian", "modal", [0, 2, 4, 5, 7, 9, 10]],
+    ["major", "tonal", [0, 2, 4, 5, 7, 9, 11, 12]],
+    ["natural-minor", "tonal", [0, 2, 3, 5, 7, 8, 10, 12]],
+    ["harmonic-minor", "tonal", [0, 2, 3, 5, 7, 8, 11, 12]],
+    ["melodic-minor", "tonal", [0, 2, 3, 5, 7, 9, 11, 12]],
+    ["major-pentatonic", "improvisation", [0, 2, 4, 7, 9, 12]],
+    ["minor-pentatonic", "improvisation", [0, 3, 5, 7, 10, 12]],
+    ["blues", "improvisation", [0, 3, 5, 6, 7, 10, 12]],
+    ["dorian", "modal", [0, 2, 3, 5, 7, 9, 10, 12]],
+    ["phrygian", "modal", [0, 1, 3, 5, 7, 8, 10, 12]],
+    ["lydian", "modal", [0, 2, 4, 6, 7, 9, 11, 12]],
+    ["mixolydian", "modal", [0, 2, 4, 5, 7, 9, 10, 12]],
   ] as const)("décrit %s avec sa formule, son usage et son ambiance bilingue", (id, group, offsets) => {
     const scale = SCALES.find((entry) => entry.id === id);
     expect(scale).toMatchObject({ group, offsets });
@@ -332,5 +332,21 @@ describe("gammes du Répertoire", () => {
     expect(scale?.name.en).toBeTruthy();
     expect(scale?.mood.fr).toMatch(/\.$/);
     expect(scale?.mood.en).toMatch(/\.$/);
+  });
+});
+
+describe("durées au tempo", () => {
+  it.each([
+    [50, 1, 1200],
+    [90, 1, 666.6666667],
+    [120, 0.25, 125],
+    [160, 4, 1500],
+  ])("convertit %i BPM et %f temps en %f ms", (bpm, beats, expected) => {
+    expect(beatDurationMs(bpm, beats)).toBeCloseTo(expected);
+  });
+
+  it("utilise un temps par défaut et rejette un tempo nul", () => {
+    expect(beatDurationMs(120)).toBe(500);
+    expect(() => beatDurationMs(0)).toThrow(RangeError);
   });
 });

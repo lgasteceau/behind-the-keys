@@ -44,6 +44,17 @@ export function transposeMidi(from: number, semitones: number): number {
   return to;
 }
 
+export const DEFAULT_BPM = 90;
+export const MIN_BPM = 50;
+export const MAX_BPM = 160;
+
+export function beatDurationMs(bpm: number, beats = 1): number {
+  if (!Number.isFinite(bpm) || bpm <= 0) {
+    throw new RangeError(`Tempo invalide : ${bpm}`);
+  }
+  return (60_000 / bpm) * beats;
+}
+
 type BilingualText = Readonly<{ fr: string; en: string }>;
 
 export const INTERVALS = [
@@ -68,7 +79,7 @@ export const INTERVALS = [
 const MAJOR_SCALE_OFFSETS = [0, 2, 4, 5, 7, 9, 11] as const;
 const MAJOR_PENTATONIC_OFFSETS = [0, 2, 4, 7, 9] as const;
 
-export const SCALES = [
+const SCALE_PATTERNS = [
   {
     id: "major", group: "tonal", offsets: MAJOR_SCALE_OFFSETS,
     name: { fr: "Majeure (Ionien)", en: "Major (Ionian)" },
@@ -132,12 +143,21 @@ export const SCALES = [
   mood: BilingualText;
 }[];
 
+function resolveAtOctave(offsets: readonly number[]) {
+  return [...offsets, SEMITONES_PER_OCTAVE];
+}
+
+export const SCALES = SCALE_PATTERNS.map((scale) => ({
+  ...scale,
+  offsets: resolveAtOctave(scale.offsets),
+}));
+
 export function getMajorPentatonicMidis(rootMidi: number): readonly number[] {
   return MAJOR_PENTATONIC_OFFSETS.map((offset) => transposeMidi(rootMidi, offset));
 }
 
 export function buildMajorScale(tonic: number): readonly number[] {
-  return [...MAJOR_SCALE_OFFSETS, SEMITONES_PER_OCTAVE].map((offset) => transposeMidi(tonic, offset));
+  return resolveAtOctave(MAJOR_SCALE_OFFSETS).map((offset) => transposeMidi(tonic, offset));
 }
 
 export type TriadQuality = "major" | "minor";

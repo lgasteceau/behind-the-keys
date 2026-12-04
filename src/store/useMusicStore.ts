@@ -1,18 +1,19 @@
 import { create } from "zustand";
 import { CLOSE_F_INVERSION, DO_3, DO_4, FA_3, cadenceDegrees, improvisationGoal, improvisationMidis, jazzChords, jazzOrder, lessons, preludeMeasures, primaryDegrees, seventhTargets, type JazzDegree, type LessonId } from "../data/curriculum";
-import { buildTriad, noteNameToMidi, type Inversion, type PrimaryDegree, type TriadQuality } from "../lib/musicTheory";
+import { buildTriad, DEFAULT_BPM, MAX_BPM, MIN_BPM, noteNameToMidi, type Inversion, type PrimaryDegree, type TriadQuality } from "../lib/musicTheory";
 import type { Locale } from "../data/i18n";
 import type { NoteNotation } from "../lib/noteDisplay";
 
 const PREFERENCES_KEY = "behind-the-keys:preferences";
-type MusicPreferences = { locale: Locale; notation: NoteNotation; masterVolume: number };
+type MusicPreferences = { locale: Locale; notation: NoteNotation; masterVolume: number; bpm: number };
 const DEFAULT_NOTATION = { fr: "doremi", en: "cde" } as const;
-const DEFAULT_PREFERENCES: MusicPreferences = { locale: "fr", notation: DEFAULT_NOTATION.fr, masterVolume: 100 };
+const DEFAULT_PREFERENCES: MusicPreferences = { locale: "fr", notation: DEFAULT_NOTATION.fr, masterVolume: 100, bpm: DEFAULT_BPM };
 
 function readPreferences(): MusicPreferences {
   try {
     const saved: (Partial<Omit<MusicPreferences, "notation">> & { notation?: string }) | null = JSON.parse(localStorage.getItem(PREFERENCES_KEY) ?? "null");
     const volume = saved?.masterVolume;
+    const bpm = saved?.bpm;
     const locale = saved?.locale === "en" ? "en" : "fr";
     const notation = saved?.notation;
     return {
@@ -20,6 +21,7 @@ function readPreferences(): MusicPreferences {
       notation: notation === "cde" || notation === "english" ? "cde"
         : notation === "doremi" || notation === "french" ? "doremi" : DEFAULT_NOTATION[locale],
       masterVolume: typeof volume === "number" && Number.isFinite(volume) ? clampVolume(volume) : DEFAULT_PREFERENCES.masterVolume,
+      bpm: typeof bpm === "number" && Number.isFinite(bpm) ? clampBpm(bpm) : DEFAULT_BPM,
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -30,9 +32,13 @@ function clampVolume(volume: number) {
   return Math.min(100, Math.max(0, Math.round(volume)));
 }
 
-function savePreferences({ locale, notation, masterVolume }: MusicPreferences) {
+function clampBpm(bpm: number) {
+  return Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(bpm)));
+}
+
+function savePreferences({ locale, notation, masterVolume, bpm }: MusicPreferences) {
   try {
-    localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ locale, notation, masterVolume }));
+    localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ locale, notation, masterVolume, bpm }));
   } catch {
     // The controls still work for the current session.
   }
@@ -79,6 +85,7 @@ type MusicState = MusicPreferences & {
   setLocale: (locale: Locale) => void;
   setNotation: (notation: NoteNotation) => void;
   setMasterVolume: (volume: number) => void;
+  setBpm: (bpm: number) => void;
   lessonId: LessonId;
   completed: readonly LessonId[];
   activeMidis: readonly number[];
@@ -171,6 +178,11 @@ export const useMusicStore = create<MusicState>((set, get) => ({
   setMasterVolume: (volume) => {
     if (!Number.isFinite(volume)) return;
     set({ masterVolume: clampVolume(volume) });
+    savePreferences(get());
+  },
+  setBpm: (bpm) => {
+    if (!Number.isFinite(bpm)) return;
+    set({ bpm: clampBpm(bpm) });
     savePreferences(get());
   },
   loadProgress: () => set((state) => ({ completed: [...new Set([...readProgress(), ...state.completed])] })),

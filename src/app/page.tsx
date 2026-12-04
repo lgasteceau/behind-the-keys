@@ -15,7 +15,7 @@ import { Score } from "@/components/Score";
 import { VoiceLeading } from "@/components/VoiceLeading";
 import { CLOSE_F_INVERSION, DO_4, FA_3, accompaniment, cadenceDegrees, cadenceOrder, improvisationGoal, improvisationMidis, jazzChords, jazzOrder, lessons, preludeMeasures, primaryDegrees, seventhExamples, type LessonId } from "@/data/curriculum";
 import { translations } from "@/data/i18n";
-import { initializeAudio, playAccompaniment, playArpeggio, playChord, playChordSequence, playNote, playPreludeArpeggio, setMasterVolume } from "@/lib/audioEngine";
+import { initializeAudio, playAccompaniment, playArpeggio, playChord, playChordSequence, playNote, playPreludeArpeggio, setBpm, setMasterVolume } from "@/lib/audioEngine";
 import { buildTriad, linkChordVoices, linkTriadVoices } from "@/lib/musicTheory";
 import { formatChordSymbol, formatNoteText, formatMidi } from "@/lib/noteDisplay";
 import { useComputerKeyboard } from "@/lib/useComputerKeyboard";
@@ -77,9 +77,12 @@ export default function Page() {
   useEffect(() => {
     const store = useMusicStore.getState();
     store.loadProgress();
-    setMasterVolume(useMusicStore.getState().masterVolume);
+    const { bpm, masterVolume } = useMusicStore.getState();
+    setMasterVolume(masterVolume);
+    setBpm(bpm);
     const unsubscribe = useMusicStore.subscribe((state, previous) => {
       if (state.masterVolume !== previous.masterVolume) setMasterVolume(state.masterVolume);
+      if (state.bpm !== previous.bpm) setBpm(state.bpm);
     });
     return () => {
       unsubscribe();
@@ -117,6 +120,15 @@ export default function Page() {
     setCadencePlaying(false);
     setLoopRunning(false);
     if (isImprovisationLesson) music.setAccompanimentIndex(null);
+  }
+
+  function listenToNotes(midis: readonly number[]) {
+    stopPlayback();
+    const run = new AbortController();
+    playback.current = run;
+    handleAudio(playArpeggio(midis, run.signal).finally(() => {
+      if (playback.current === run) playback.current = null;
+    }));
   }
 
   function playSequence<Step>(
@@ -271,7 +283,7 @@ export default function Page() {
       active: example === activeExample,
       onSelect: () => {
         music.selectNotes(example.midis);
-        handleAudio(playArpeggio(example.midis));
+        listenToNotes(example.midis);
       },
     })),
   };
@@ -427,7 +439,7 @@ export default function Page() {
             controls={controls}
             hasNotes={music.activeMidis.length > 0}
             onPlayChord={() => handleAudio(playChord(music.activeMidis))}
-            onPlayArpeggio={() => handleAudio(playArpeggio(music.activeMidis))}
+            onPlayArpeggio={() => listenToNotes(music.activeMidis)}
             audioFailed={audioFailed}
           />
         </>

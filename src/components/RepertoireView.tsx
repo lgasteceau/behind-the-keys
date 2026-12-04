@@ -7,6 +7,7 @@ import { formatMidi, type NoteNotation } from "@/lib/noteDisplay";
 import { useMusicStore } from "@/store/useMusicStore";
 import { AudioFeedback } from "./ControlBar";
 import { PianoKeyboard } from "./PianoKeyboard";
+import { TempoStepper } from "./TempoStepper";
 import { pianoKeys } from "./pianoGeometry";
 
 const CHORD_QUALITIES = ["major", "minor", "diminished", "augmented", "sus2", "sus4", "maj7", "7", "m7"] as const satisfies readonly ChordQuality[];
@@ -166,6 +167,7 @@ export function RepertoireView({ titleRef, heldNotes, audioFailed, onAudio }: {
               </select>
             </label>
           )}
+          <TempoStepper />
         </div>
       </div>
       {audioFailed && <AudioFeedback />}

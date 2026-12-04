@@ -35,7 +35,7 @@
 
 - Une formule du Répertoire donne les décalages en demi-tons depuis la fondamentale ou la tonique. Elle commence à zéro. Les arcs mesurent l’écart entre les notes voisines de la disposition affichée.
 - Un accord suspendu remplace la tierce par une seconde majeure (`sus2`) ou une quarte juste (`sus4`). Les accords de septième admettent un troisième renversement, avec la septième à la basse.
-- Les gammes du Répertoire regroupent les gammes tonales, les gammes d’improvisation et de blues, et les modes. Les formules donnent les hauteurs d’une octave. La mineure mélodique suit sa forme ascendante.
+- Les gammes du Répertoire regroupent les gammes tonales, les gammes d’improvisation et de blues, et les modes. Chaque formule se termine par le retour à la tonique à l’octave supérieure (+12 demi-tons). La mineure mélodique suit sa forme ascendante.
 
 ## Analyse en direct
 

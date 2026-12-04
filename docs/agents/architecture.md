@@ -33,6 +33,8 @@
 
 - Le panneau modal `src/components/SettingsPanel.tsx` est accessible depuis l’en-tête du cours et de l’analyse en direct. Le guide AZERTY et QWERTY utilise la même table de positions physiques que `useComputerKeyboard`.
 - `useMusicStore` charge et conserve la langue, la notation et le volume principal dans `localStorage`. Le sélecteur FR · EN applique la notation par défaut de la langue choisie. Le panneau Réglages permet ensuite de modifier la notation indépendamment. `src/lib/noteDisplay.ts` met en forme les noms des notes et les symboles d’accord à l’affichage. Les libellés de la frise sont reconstruits à partir des données harmoniques et suivent la langue et la notation courantes.
+- Le tempo global est conservé avec les préférences dans `localStorage`. Il vaut 90 BPM par défaut et se règle entre 50 et 160 dans Réglages, dans le Répertoire et dans la barre de la leçon d’improvisation.
+- Le moteur programme les lectures sur l’horloge audio. Au début de chaque étape, il calcule sa durée à partir du tempo courant. Les arpèges et les gammes avancent en doubles croches, les cadences à deux temps par accord et la boucle d’improvisation à quatre temps par accord. Quitter une lecture annule les attaques encore à venir.
 - Le niveau principal est appliqué au gain en sortie de la réverbération du sampler. Il s’applique aux notes seules, aux accords et aux accompagnements, y compris si le volume est choisi avant le chargement du piano.
 
 ## Accueil et navigation du cours

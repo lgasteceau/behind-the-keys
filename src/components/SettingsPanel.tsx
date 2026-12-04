@@ -2,6 +2,7 @@ import { translations } from "@/data/i18n";
 import { Cable, RotateCcw, Settings, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { computerKeyboard, type ComputerLayout } from "@/lib/computerKeyboard";
+import { MAX_BPM, MIN_BPM } from "@/lib/musicTheory";
 import { formatMidi, type NoteNotation } from "@/lib/noteDisplay";
 import type { MidiStatus } from "@/lib/useMidi";
 import { useMusicStore } from "@/store/useMusicStore";
@@ -48,6 +49,8 @@ export function SettingsPanel({ midiStatus, onConnectMidi, onReset }: {
   const setNotation = useMusicStore((state) => state.setNotation);
   const volume = useMusicStore((state) => state.masterVolume);
   const setVolume = useMusicStore((state) => state.setMasterVolume);
+  const bpm = useMusicStore((state) => state.bpm);
+  const setBpm = useMusicStore((state) => state.setBpm);
 
   const notations = [
     { value: "doremi", label: t.solfege, example: "Do Ré Mi" },
@@ -115,9 +118,27 @@ export function SettingsPanel({ midiStatus, onConnectMidi, onReset }: {
           <div className="settings-section">
             <div className="settings-row">
               <label htmlFor="settings-volume">{t.masterVolume}</label>
-              <span className="settings-volume-value font-mono" aria-hidden="true">{volume} %</span>
+              <span className="settings-range-value font-mono" aria-hidden="true">{volume} %</span>
             </div>
-            <input id="settings-volume" type="range" min="0" max="100" step="1" value={volume} aria-valuetext={`${volume} %`} onChange={(event) => setVolume(event.currentTarget.valueAsNumber)} />
+            <input className="settings-range" id="settings-volume" type="range" min="0" max="100" step="1" value={volume} aria-valuetext={`${volume} %`} onChange={(event) => setVolume(event.currentTarget.valueAsNumber)} />
+          </div>
+
+          <div className="settings-section">
+            <div className="settings-row">
+              <label htmlFor="settings-tempo">{t.tempo}</label>
+              <span className="settings-range-value font-mono" aria-hidden="true">{bpm} BPM</span>
+            </div>
+            <input
+              className="settings-range"
+              id="settings-tempo"
+              type="range"
+              min={MIN_BPM}
+              max={MAX_BPM}
+              step={1}
+              value={bpm}
+              aria-valuetext={`${bpm} BPM`}
+              onChange={(event) => setBpm(event.currentTarget.valueAsNumber)}
+            />
           </div>
 
           <section className="settings-section" aria-labelledby="settings-keyboard-title">
