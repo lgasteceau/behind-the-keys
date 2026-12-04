@@ -11,7 +11,7 @@ import type { MidiStatus } from "@/lib/useMidi";
 
 const step = (value: number) => String(value).padStart(2, "0");
 
-export type AppMode = "home" | "course" | "live";
+export type AppMode = "home" | "course" | "repertoire" | "live";
 
 type CourseHeader = {
   lesson: CourseLesson;
@@ -56,6 +56,7 @@ export function Header({ course, mode, onMode, midiStatus, onConnectMidi, onRese
         <nav className="mode-selector" aria-label={t.mainNav}>
           <button type="button" className="segment" aria-pressed={mode === "home"} onClick={() => onMode("home")}>{t.home}</button>
           <button type="button" className="segment" aria-pressed={mode === "course"} onClick={() => onMode("course")}>{t.course}</button>
+          <button type="button" className="segment" aria-pressed={mode === "repertoire"} onClick={() => onMode("repertoire")}>{t.repertoire}</button>
           <button type="button" className="segment" aria-pressed={mode === "live"} onClick={() => onMode("live")}>{t.live}</button>
         </nav>
         <div className="masthead-preferences">

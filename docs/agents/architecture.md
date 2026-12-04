@@ -23,6 +23,12 @@
 - `src/store/useLiveAnalyzerStore.ts` conserve le maintien, la vue et les six derniers accords enregistrés pendant la session. La frise affiche les quatre plus récents. Vider la frise réinitialise l’historique et l’estimation de tonalité. Effacer retire les notes sélectionnées à l’écran et les entrées physiques suivent leurs relâchements. Une attaque MIDI désactive le maintien à l’écran.
 - `identifyChord` et `inferProgressionDegrees` calculent la lecture harmonique sans dépendre de l’interface. Les notes MIDI hors du clavier visuel participent aussi à la reconnaissance et peuvent apparaître sur la portée.
 
+## Répertoire
+
+- `src/components/RepertoireView.tsx` réutilise le clavier SVG, ses arcs et le sampler Salamander. La navigation passe par l’en-tête. Le MIDI et le clavier d’ordinateur jouent les notes et les signalent sur le clavier visuel.
+- `src/lib/musicTheory.ts` définit le catalogue bilingue et calcule les dispositions des accords. Le Répertoire transpose chaque formule vers la fondamentale sélectionnée. Si un renversement dépasse Si4, toute la disposition descend d’une octave pour préserver l’ordre des voix.
+- Les cartes jouent les accords ensemble et les intervalles et gammes note à note. Les commandes permettent les deux écoutes pour chaque entrée. Un changement de sélection interrompt les attaques encore à venir.
+
 ## Réglages
 
 - Le panneau modal `src/components/SettingsPanel.tsx` est accessible depuis l’en-tête du cours et de l’analyse en direct. Le guide AZERTY et QWERTY utilise la même table de positions physiques que `useComputerKeyboard`.
@@ -38,6 +44,6 @@
 ## Installation et fonctionnement hors ligne
 
 - Le manifeste référence les icônes PWA 192 × 192 et 512 × 512. Next.js les génère avec le favicon 32 × 32 et l’icône Apple 180 × 180 à partir du composant `PianoMark`, que partagent l’en-tête et la carte de partage. Le composant `ServiceWorker` enregistre `public/sw.js` au montage en production.
-- Le service worker privilégie le réseau pour la navigation et conserve la dernière page d’accueil dont les fichiers JavaScript, CSS et polices préchargées sont en cache. Les leçons et l’analyse partagent cette page.
+- Le service worker privilégie le réseau pour la navigation et conserve la dernière page d’accueil dont les fichiers JavaScript, CSS et polices préchargées sont en cache. Les leçons, le Répertoire et l’analyse partagent cette page.
 - `public/piano-samples.json` fournit la liste des échantillons au moteur audio et au service worker. Le premier chargement en ligne prépare le cache audio pour les sessions hors ligne.
 - Les routes `opengraph-image` et `twitter-image` partagent le rendu PNG 1200 × 630 de la carte en anglais. Next.js génère les deux images et leurs balises au build.

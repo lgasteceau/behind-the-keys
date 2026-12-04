@@ -10,6 +10,7 @@ import { LiveAnalyzer } from "@/components/LiveAnalyzer";
 import { LessonDrawer } from "@/components/LessonDrawer";
 import { PianoKeyboard } from "@/components/PianoKeyboard";
 import { PreludeScore } from "@/components/PreludeScore";
+import { RepertoireView } from "@/components/RepertoireView";
 import { Score } from "@/components/Score";
 import { VoiceLeading } from "@/components/VoiceLeading";
 import { CLOSE_F_INVERSION, DO_4, FA_3, accompaniment, cadenceDegrees, cadenceOrder, improvisationGoal, improvisationMidis, jazzChords, jazzOrder, lessons, preludeMeasures, primaryDegrees, seventhExamples, type LessonId } from "@/data/curriculum";
@@ -166,14 +167,14 @@ export default function Page() {
     if (mode === "home") return;
     if (mode === "live") {
       useLiveAnalyzerStore.getState().useMidiInput();
-    } else {
+    } else if (mode === "course") {
       if (isCadenceLesson || isJazzLesson) stopPlayback();
       music.receiveMidi(midi, held);
     }
     handleAudio(playNote(midi, velocity));
   });
   const computerHeldNotes = useComputerKeyboard((midi) => {
-    if (mode === "live") handleAudio(playNote(midi));
+    if (mode === "live" || mode === "repertoire") handleAudio(playNote(midi));
     else if (mode === "course") onPlayKey(midi);
   });
 
@@ -305,6 +306,13 @@ export default function Page() {
       />
       {mode === "home" ? (
         <CourseHome completed={music.completed} onSelect={selectLesson} titleRef={title} />
+      ) : mode === "repertoire" ? (
+        <RepertoireView
+          titleRef={title}
+          heldNotes={[...midiHeldNotes, ...computerHeldNotes]}
+          audioFailed={audioFailed}
+          onAudio={handleAudio}
+        />
       ) : mode === "live" ? (
         <LiveAnalyzer
           heldNotes={[...midiHeldNotes, ...computerHeldNotes]}

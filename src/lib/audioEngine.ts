@@ -76,24 +76,31 @@ export async function playNote(midi: number, velocity = 0.75): Promise<void> {
   await playWithPiano((sampler) => sampler.triggerAttackRelease(note, 0.28, undefined, velocity));
 }
 
-export async function playChord(midis: readonly number[]): Promise<void> {
+export async function playChord(midis: readonly number[], signal?: AbortSignal): Promise<void> {
   const notes = midis.map(midiToNoteName);
   if (!notes.length) return;
 
   await playWithPiano((sampler) => {
+    if (signal?.aborted) return;
     const start = Tone.now();
     notes.forEach((note) => sampler.triggerAttackRelease(note, 0.65, start, naturalVelocity()));
   }, true);
 }
 
-export async function playArpeggio(midis: readonly number[]): Promise<void> {
+export async function playArpeggio(midis: readonly number[], signal?: AbortSignal): Promise<void> {
   const notes = midis.map(midiToNoteName);
   if (!notes.length) return;
 
   await playWithPiano((sampler) => {
+    if (signal?.aborted) return;
     const start = Tone.now();
     notes.forEach((note, index) => {
-      sampler.triggerAttackRelease(note, 0.34, start + index * 0.15, naturalVelocity());
+      const offset = index * 0.15;
+      const attack = () => {
+        if (!signal?.aborted) sampler.triggerAttackRelease(note, 0.34, start + offset, naturalVelocity());
+      };
+      if (signal && index > 0) Tone.getContext().setTimeout(attack, offset);
+      else attack();
     });
   }, true);
 }

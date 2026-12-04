@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMajorScale, buildSeventhChord, buildTriad, getDiatonicTriad, getMajorPentatonicMidis, identifyChord, inferProgressionDegrees, linkChordVoices, linkTriadVoices, midiToNoteName, noteNameToMidi, semitonesBetween, transposeMidi } from "./musicTheory";
+import { CHORDS, INTERVALS, SCALES, buildChord, buildMajorScale, buildSeventhChord, buildTriad, getDiatonicTriad, getMajorPentatonicMidis, identifyChord, inferProgressionDegrees, linkChordVoices, linkTriadVoices, midiToNoteName, noteNameToMidi, semitonesBetween, transposeMidi } from "./musicTheory";
 
 describe("conversion des notes MIDI et de leurs noms", () => {
   it.each([
@@ -267,5 +267,70 @@ describe("estimation de tonalité et degrés d’une progression", () => {
       key: { tonic: 0, mode: "major" },
       degrees: ["IV", null, "V7", "I"],
     });
+  });
+});
+
+describe("intervalles du Répertoire", () => {
+  it("couvre les douze intervalles ascendants et nomme le triton dans les deux langues", () => {
+    expect(INTERVALS.map(({ offsets }) => offsets)).toEqual([
+      [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6],
+      [0, 7], [0, 8], [0, 9], [0, 10], [0, 11], [0, 12],
+    ]);
+    expect(INTERVALS[5].name).toEqual({ fr: "Triton", en: "Tritone" });
+  });
+});
+
+describe("accords du Répertoire", () => {
+  it.each([
+    ["major", [0, 4, 7]], ["minor", [0, 3, 7]],
+    ["diminished", [0, 3, 6]], ["augmented", [0, 4, 8]],
+    ["sus2", [0, 2, 7]], ["sus4", [0, 5, 7]],
+    ["maj7", [0, 4, 7, 11]], ["7", [0, 4, 7, 10]], ["m7", [0, 3, 7, 10]],
+  ] as const)("décrit et transpose %s", (quality, offsets) => {
+    expect(CHORDS[quality].offsets).toEqual(offsets);
+    expect(buildChord(53, quality).map(({ midi }) => midi)).toEqual(offsets.map((offset) => 53 + offset));
+  });
+
+  it("conserve le rôle des notes et place la septième à la basse au troisième renversement", () => {
+    expect(buildChord(48, "maj7", 3)).toEqual([
+      { midi: 59, role: "seventh" },
+      { midi: 60, role: "root" },
+      { midi: 64, role: "third" },
+      { midi: 67, role: "fifth" },
+    ]);
+    expect(() => buildChord(48, "minor", 3)).toThrow(RangeError);
+    expect(() => buildChord(120, "augmented")).toThrow(RangeError);
+  });
+
+  it("identifie la suspension sans l’étiqueter comme tierce", () => {
+    expect(CHORDS.sus4.name).toEqual({ fr: "Quarte suspendue (sus4)", en: "Suspended fourth (sus4)" });
+    expect(buildChord(48, "sus4", 1)).toEqual([
+      { midi: 53, role: undefined },
+      { midi: 55, role: "fifth" },
+      { midi: 60, role: "root" },
+    ]);
+  });
+});
+
+describe("gammes du Répertoire", () => {
+  it.each([
+    ["major", "tonal", [0, 2, 4, 5, 7, 9, 11]],
+    ["natural-minor", "tonal", [0, 2, 3, 5, 7, 8, 10]],
+    ["harmonic-minor", "tonal", [0, 2, 3, 5, 7, 8, 11]],
+    ["melodic-minor", "tonal", [0, 2, 3, 5, 7, 9, 11]],
+    ["major-pentatonic", "improvisation", [0, 2, 4, 7, 9]],
+    ["minor-pentatonic", "improvisation", [0, 3, 5, 7, 10]],
+    ["blues", "improvisation", [0, 3, 5, 6, 7, 10]],
+    ["dorian", "modal", [0, 2, 3, 5, 7, 9, 10]],
+    ["phrygian", "modal", [0, 1, 3, 5, 7, 8, 10]],
+    ["lydian", "modal", [0, 2, 4, 6, 7, 9, 11]],
+    ["mixolydian", "modal", [0, 2, 4, 5, 7, 9, 10]],
+  ] as const)("décrit %s avec sa formule, son usage et son ambiance bilingue", (id, group, offsets) => {
+    const scale = SCALES.find((entry) => entry.id === id);
+    expect(scale).toMatchObject({ group, offsets });
+    expect(scale?.name.fr).toBeTruthy();
+    expect(scale?.name.en).toBeTruthy();
+    expect(scale?.mood.fr).toMatch(/\.$/);
+    expect(scale?.mood.en).toMatch(/\.$/);
   });
 });

@@ -44,20 +44,100 @@ export function transposeMidi(from: number, semitones: number): number {
   return to;
 }
 
-const MAJOR_SCALE_STEPS = [2, 2, 1, 2, 2, 2, 1];
+type BilingualText = Readonly<{ fr: string; en: string }>;
+
+export const INTERVALS = [
+  ["Seconde mineure", "Minor second"],
+  ["Seconde majeure", "Major second"],
+  ["Tierce mineure", "Minor third"],
+  ["Tierce majeure", "Major third"],
+  ["Quarte juste", "Perfect fourth"],
+  ["Triton", "Tritone"],
+  ["Quinte juste", "Perfect fifth"],
+  ["Sixte mineure", "Minor sixth"],
+  ["Sixte majeure", "Major sixth"],
+  ["Septième mineure", "Minor seventh"],
+  ["Septième majeure", "Major seventh"],
+  ["Octave", "Octave"],
+].map(([fr, en], index) => ({
+  id: index + 1,
+  name: { fr, en },
+  offsets: [0, index + 1] as const,
+}));
+
+const MAJOR_SCALE_OFFSETS = [0, 2, 4, 5, 7, 9, 11] as const;
+const MAJOR_PENTATONIC_OFFSETS = [0, 2, 4, 7, 9] as const;
+
+export const SCALES = [
+  {
+    id: "major", group: "tonal", offsets: MAJOR_SCALE_OFFSETS,
+    name: { fr: "Majeure (Ionien)", en: "Major (Ionian)" },
+    mood: { fr: "Lumineuse, avec un retour naturel à la tonique.", en: "Bright, with a natural pull back to the tonic." },
+  },
+  {
+    id: "natural-minor", group: "tonal", offsets: [0, 2, 3, 5, 7, 8, 10],
+    name: { fr: "Mineure naturelle (Éolien)", en: "Natural minor (Aeolian)" },
+    mood: { fr: "Mélancolique, avec une tension douce.", en: "Melancholy, with gentle tension." },
+  },
+  {
+    id: "harmonic-minor", group: "tonal", offsets: [0, 2, 3, 5, 7, 8, 11],
+    name: { fr: "Mineure harmonique", en: "Harmonic minor" },
+    mood: { fr: "Dramatique, avec une septième qui appelle la tonique.", en: "Dramatic, with a seventh that pulls toward the tonic." },
+  },
+  {
+    id: "melodic-minor", group: "tonal", offsets: [0, 2, 3, 5, 7, 9, 11],
+    name: { fr: "Mineure mélodique", en: "Melodic minor" },
+    mood: { fr: "Une couleur mineure qui s’éclaircit en montant.", en: "A minor sound that brightens on the way up." },
+  },
+  {
+    id: "major-pentatonic", group: "improvisation", offsets: MAJOR_PENTATONIC_OFFSETS,
+    name: { fr: "Pentatonique majeure", en: "Major pentatonic" },
+    mood: { fr: "Aérée et chantante, idéale pour des phrases simples.", en: "Open and lyrical, ideal for simple phrases." },
+  },
+  {
+    id: "minor-pentatonic", group: "improvisation", offsets: [0, 3, 5, 7, 10],
+    name: { fr: "Pentatonique mineure", en: "Minor pentatonic" },
+    mood: { fr: "Directe et expressive, familière dans les riffs de rock.", en: "Direct and expressive, familiar from rock riffs." },
+  },
+  {
+    id: "blues", group: "improvisation", offsets: [0, 3, 5, 6, 7, 10],
+    name: { fr: "Blues", en: "Blues" },
+    mood: { fr: "La quinte diminuée donne du mordant aux phrases.", en: "The flatted fifth gives your phrases a bite." },
+  },
+  {
+    id: "dorian", group: "modal", offsets: [0, 2, 3, 5, 7, 9, 10],
+    name: { fr: "Dorien", en: "Dorian" },
+    mood: { fr: "Mineure et souple, éclairée par sa sixte majeure.", en: "A mellow minor sound lifted by its major sixth." },
+  },
+  {
+    id: "phrygian", group: "modal", offsets: [0, 1, 3, 5, 7, 8, 10],
+    name: { fr: "Phrygien", en: "Phrygian" },
+    mood: { fr: "Sombre et tendue dès le premier demi-ton.", en: "Dark and tense from the first half step." },
+  },
+  {
+    id: "lydian", group: "modal", offsets: [0, 2, 4, 6, 7, 9, 11],
+    name: { fr: "Lydien", en: "Lydian" },
+    mood: { fr: "Flottante et lumineuse grâce à sa quarte augmentée.", en: "Light and floating thanks to its raised fourth." },
+  },
+  {
+    id: "mixolydian", group: "modal", offsets: [0, 2, 4, 5, 7, 9, 10],
+    name: { fr: "Mixolydien", en: "Mixolydian" },
+    mood: { fr: "Majeure et détendue, avec une couleur de dominante.", en: "A relaxed major sound with a dominant flavor." },
+  },
+] as const satisfies readonly {
+  id: string;
+  group: string;
+  offsets: readonly number[];
+  name: BilingualText;
+  mood: BilingualText;
+}[];
 
 export function getMajorPentatonicMidis(rootMidi: number): readonly number[] {
-  return [0, 2, 4, 7, 9].map((offset) => transposeMidi(rootMidi, offset));
+  return MAJOR_PENTATONIC_OFFSETS.map((offset) => transposeMidi(rootMidi, offset));
 }
 
 export function buildMajorScale(tonic: number): readonly number[] {
-  const scale = [tonic];
-  let midi = tonic;
-  for (const step of MAJOR_SCALE_STEPS) {
-    midi = transposeMidi(midi, step);
-    scale.push(midi);
-  }
-  return scale;
+  return [...MAJOR_SCALE_OFFSETS, SEMITONES_PER_OCTAVE].map((offset) => transposeMidi(tonic, offset));
 }
 
 export type TriadQuality = "major" | "minor";
@@ -145,19 +225,46 @@ export const linkTriadVoices = (source: Triad, target: Triad) => linkChordVoices
 
 export type RecognizedQuality = TriadQuality | SeventhQuality | "diminished";
 
+export const CHORDS = {
+  major: { name: { fr: "Majeur", en: "Major" }, offsets: [0, 4, 7] },
+  minor: { name: { fr: "Mineur", en: "Minor" }, offsets: [0, 3, 7] },
+  diminished: { name: { fr: "Diminué", en: "Diminished" }, offsets: [0, 3, 6] },
+  augmented: { name: { fr: "Augmenté", en: "Augmented" }, offsets: [0, 4, 8] },
+  sus2: { name: { fr: "Seconde suspendue (sus2)", en: "Suspended second (sus2)" }, offsets: [0, 2, 7] },
+  sus4: { name: { fr: "Quarte suspendue (sus4)", en: "Suspended fourth (sus4)" }, offsets: [0, 5, 7] },
+  maj7: { name: { fr: "Septième majeure (maj7)", en: "Major seventh (maj7)" }, offsets: [0, 4, 7, 11] },
+  "7": { name: { fr: "Septième de dominante (7)", en: "Dominant seventh (7)" }, offsets: [0, 4, 7, 10] },
+  m7: { name: { fr: "Mineur septième (m7)", en: "Minor seventh (m7)" }, offsets: [0, 3, 7, 10] },
+} as const;
+
+export type ChordQuality = keyof typeof CHORDS;
+
 const CHORD_PATTERNS = [
-  { quality: "major", offsets: [0, 4, 7], name: "majeur", suffix: "" },
-  { quality: "minor", offsets: [0, 3, 7], name: "mineur", suffix: "m" },
-  { quality: "diminished", offsets: [0, 3, 6], name: "diminué", suffix: "°" },
-  { quality: "maj7", offsets: [0, 4, 7, 11], name: "maj7", suffix: "maj7" },
-  { quality: "m7", offsets: [0, 3, 7, 10], name: "m7", suffix: "m7" },
-  { quality: "7", offsets: [0, 4, 7, 10], name: "7", suffix: "7" },
+  { quality: "major", offsets: CHORDS["major"].offsets, name: "majeur", suffix: "" },
+  { quality: "minor", offsets: CHORDS["minor"].offsets, name: "mineur", suffix: "m" },
+  { quality: "diminished", offsets: CHORDS["diminished"].offsets, name: "diminué", suffix: "°" },
+  { quality: "maj7", offsets: CHORDS["maj7"].offsets, name: "maj7", suffix: "maj7" },
+  { quality: "m7", offsets: CHORDS["m7"].offsets, name: "m7", suffix: "m7" },
+  { quality: "7", offsets: CHORDS["7"].offsets, name: "7", suffix: "7" },
 ] as const satisfies readonly {
   quality: RecognizedQuality;
   offsets: readonly number[];
   name: string;
   suffix: string;
 }[];
+
+export function buildChord(root: number, quality: ChordQuality, inversion: Inversion | 3 = 0) {
+  const { offsets } = CHORDS[quality];
+  if (!Number.isInteger(inversion) || inversion < 0 || inversion >= offsets.length) {
+    throw new RangeError(`Renversement hors domaine : ${inversion}`);
+  }
+  const suspended = quality === "sus2" || quality === "sus4";
+  const notes = offsets.map((offset, index) => ({
+    midi: transposeMidi(root, offset + (index < inversion ? SEMITONES_PER_OCTAVE : 0)),
+    role: suspended && index === 1 ? undefined : CHORD_ROLES[index],
+  }));
+  return [...notes.slice(inversion), ...notes.slice(0, inversion)];
+}
 
 const NOTE_SYMBOLS = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
 const FRENCH_PITCHES = ["Do", "Ré♭", "Ré", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"];

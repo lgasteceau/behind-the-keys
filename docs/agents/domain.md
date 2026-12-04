@@ -31,6 +31,12 @@
 - Les dispositions de la cadence Dm7 → G7 → Cmaj7 gardent deux hauteurs communes à chaque transition.
 - La pentatonique majeure retient les degrés 1, 2, 3, 5 et 6 de la gamme majeure, soit les décalages `0, +2, +4, +7, +9` depuis la tonique. Le laboratoire met en évidence Do, Ré, Mi, Sol et La entre C4 et A4 pendant l’improvisation.
 
+## Répertoire
+
+- Une formule du Répertoire donne les décalages en demi-tons depuis la fondamentale ou la tonique. Elle commence à zéro. Les arcs mesurent l’écart entre les notes voisines de la disposition affichée.
+- Un accord suspendu remplace la tierce par une seconde majeure (`sus2`) ou une quarte juste (`sus4`). Les accords de septième admettent un troisième renversement, avec la septième à la basse.
+- Les gammes du Répertoire regroupent les gammes tonales, les gammes d’improvisation et de blues, et les modes. Les formules donnent les hauteurs d’une octave. La mineure mélodique suit sa forme ascendante.
+
 ## Analyse en direct
 
 - La classe de hauteur est le reste de la division du numéro MIDI par 12, avec Do à 0. La reconnaissance compare les classes de hauteur, regroupe les doublures d’octave et attribue un rôle à chaque hauteur jouée. La note la plus grave détermine le renversement, y compris le troisième lorsqu’une septième est à la basse.
