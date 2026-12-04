@@ -37,7 +37,7 @@
 
 ## Installation et fonctionnement hors ligne
 
-- Next.js génère le manifeste et les trois tailles d’icône à partir du même dessin. Le composant `ServiceWorker` enregistre `public/sw.js` au montage en production.
+- Le manifeste référence les icônes PWA 192 × 192 et 512 × 512. Next.js les génère avec le favicon 32 × 32 et l’icône Apple 180 × 180 à partir du composant `PianoMark`, que partagent l’en-tête et la carte de partage. Le composant `ServiceWorker` enregistre `public/sw.js` au montage en production.
 - Le service worker privilégie le réseau pour la navigation et conserve la dernière page d’accueil dont les fichiers JavaScript, CSS et polices préchargées sont en cache. Les leçons et l’analyse partagent cette page.
 - `public/piano-samples.json` fournit la liste des échantillons au moteur audio et au service worker. Le premier chargement en ligne prépare le cache audio pour les sessions hors ligne.
-- Les fichiers de métadonnées de `src/app/` génèrent aussi le favicon 32 × 32. Les routes `opengraph-image` et `twitter-image` partagent le rendu PNG 1200 × 630 de la carte en anglais. Next.js génère les deux images et leurs balises au build.
+- Les routes `opengraph-image` et `twitter-image` partagent le rendu PNG 1200 × 630 de la carte en anglais. Next.js génère les deux images et leurs balises au build.

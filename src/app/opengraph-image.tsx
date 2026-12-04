@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { PianoMark } from "@/components/PianoMark";
 
 export const alt = "Behind the Keys — a piano keyboard showing C major and its intervals, with the progression C → F → G7 → C.";
 export const size = { width: 1200, height: 630 };
@@ -153,13 +154,7 @@ export default async function OpenGraphImage() {
       <div style={{ display: "flex", width: "100%", height: "100%", border: `1px solid ${frame}`, padding: 32 }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "55%", paddingRight: 28 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 50, height: 50, borderRadius: 12, background: ink }}>
-              <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#FFFFFF" strokeWidth="1.8">
-                <rect x="2.5" y="5.5" width="25" height="19" rx="2" />
-                <path d="M9 6v18m6-18v18m6-18v18" />
-                <path d="M9 6v9m12-9v9" strokeWidth="4" />
-              </svg>
-            </div>
+            <PianoMark size={50} />
             <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
               <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.7px", lineHeight: 1 }}>Behind the Keys</div>
               <div style={{ fontFamily: mono, fontSize: 13, letterSpacing: "1.1px", color: secondary }}>LISTEN · SEE · IMPROVISE</div>

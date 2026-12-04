@@ -38,6 +38,6 @@ En paysage jusqu’à 500 px de hauteur, le laboratoire affiche les deux octaves
 
 L’accueil réutilise la planche quadrillée et le filet de 1 px pour introduire le cours. Le plan reprend les titres, les numéros et les coches du sommaire.
 
-La page 404 reprend cette planche et propose un lien direct vers l’accueil. La carte de partage utilise la grille du laboratoire et les trois couleurs de la triade de Do majeur. Le favicon 32 × 32 reprend le motif du clavier avec des traits plus épais.
+La page 404 reprend cette planche et propose un lien direct vers l’accueil. La carte de partage utilise la grille du laboratoire et les trois couleurs de la triade de Do majeur. Son piano blanc sur carré noir arrondi est aussi le pictogramme de l’en-tête, du favicon et des icônes d’installation.
 
 Au clavier, Tab entre dans le piano et les flèches gauche et droite parcourent les notes dans l’ordre chromatique. Échap ferme les panneaux modaux et rend le focus au bouton qui les a ouverts. Le contour de focus de la touche reste visible sur les touches blanches, noires et colorées.

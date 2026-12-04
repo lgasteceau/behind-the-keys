@@ -1,8 +1,9 @@
 import { localeNames, translations } from "@/data/i18n";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Piano } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown } from "lucide-react";
 import type { Ref } from "react";
 import { formatNoteText } from "@/lib/noteDisplay";
 import { useMusicStore } from "@/store/useMusicStore";
+import { PianoMark } from "./PianoMark";
 import { SettingsPanel } from "./SettingsPanel";
 import type { CourseLesson } from "@/data/curriculum";
 
@@ -49,7 +50,7 @@ export function Header({ course, mode, onMode, midiStatus, onConnectMidi, onRese
     <header className="lesson-header">
       <div className="lesson-masthead">
         <span className="lesson-brand">
-          <Piano aria-hidden size={21} strokeWidth={1.6} />
+          <PianoMark size={21} />
           Behind the Keys
         </span>
         <nav className="mode-selector" aria-label={t.mainNav}>
