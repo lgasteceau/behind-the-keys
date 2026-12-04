@@ -1,7 +1,8 @@
+import { translations } from "@/data/i18n";
 import { AudioLines, Bookmark, Eraser } from "lucide-react";
 import { useMemo } from "react";
-import { identifyChord, inferProgressionDegrees } from "@/lib/musicTheory";
-import { formatChordSymbol, formatFrenchLabel, formatMidi } from "@/lib/noteDisplay";
+import { identifyChord, inferProgressionDegrees, type IdentifiedChord } from "@/lib/musicTheory";
+import { formatChordSymbol, formatPitchClass, formatMidi } from "@/lib/noteDisplay";
 import { useMusicStore } from "@/store/useMusicStore";
 import { useLiveAnalyzerStore } from "@/store/useLiveAnalyzerStore";
 import { AudioFeedback } from "./ControlBar";
@@ -16,6 +17,7 @@ export function LiveAnalyzer({ heldNotes, audioFailed, onPlayNote, onPlayChord }
   onPlayNote: (midi: number) => void;
   onPlayChord: (midis: readonly number[]) => void;
 }) {
+  const t = useMusicStore((state) => translations[state.locale]);
   const notation = useMusicStore((state) => state.notation);
   const live = useLiveAnalyzerStore();
   const { key, degrees } = useMemo(() => inferProgressionDegrees(live.history), [live.history]);
@@ -23,19 +25,21 @@ export function LiveAnalyzer({ heldNotes, audioFailed, onPlayNote, onPlayChord }
   const analysis = identifyChord([...live.pointerMidis, ...heldNotes]);
   const chord = analysis.kind === "chord" ? analysis : null;
   const noteNames = analysis.notes.map(({ midi }) => formatMidi(midi, notation)).join(" · ");
-  const currentLabel = chord ? formatFrenchLabel(chord.label, notation) : (analysis.kind === "interval"
-    ? `${noteNames} · ${analysis.semitones} demi-ton${analysis.semitones === 1 ? "" : "s"}`
-    : noteNames || "Joue une note");
+  const chordLabel = ({ root, quality, inversion }: IdentifiedChord) =>
+    `${formatPitchClass(root, notation)} ${t.qualities[quality]} · ${t.inversions[inversion]}`;
+  const currentLabel = chord ? chordLabel(chord) : (analysis.kind === "interval"
+    ? `${noteNames} · ${t.semitones(analysis.semitones)}`
+    : noteNames || t.playNote);
 
   return (
     <>
-      <section aria-label="Laboratoire d’analyse harmonique" className="lesson-lab">
+      <section aria-label={t.harmonyLab} className="lesson-lab">
         <LabToolbar view={live.view} setView={live.setView} xRay={live.xRay} canXRay={chord !== null} toggleXRay={live.toggleXRay} />
         <div className="lab-stage live-stage">
           <div className="lab-readout live-readout" role="status">
             <h2 className="lab-chord">{currentLabel}</h2>
             <p className="control-status live-key">
-              Tonalité estimée <strong>{key ? formatFrenchLabel(key.label, notation) : "—"}</strong>
+              {t.estimatedKey} <strong>{key ? `${formatPitchClass(key.tonic, notation)} ${t.qualities[key.mode]}` : "—"}</strong>
             </p>
           </div>
           <div className="lab-visual" data-view={live.view}>
@@ -59,50 +63,50 @@ export function LiveAnalyzer({ heldNotes, audioFailed, onPlayNote, onPlayChord }
             ) : analysis.notes.length ? (
               <Score notes={analysis.notes} xRay={live.xRay && chord !== null} harmony={chord ?? undefined} />
             ) : (
-              <p className="control-status">Joue des notes pour les afficher sur la portée.</p>
+              <p className="control-status">{t.playNotesForScore}</p>
             )}
           </div>
           <div className="live-progression">
             <div className="live-timeline-state" aria-live="polite">
               {live.history.length ? (
-                <ol className="live-timeline font-mono" aria-label="Derniers accords enregistrés">
-                  {live.history.slice(-4).map(({ label, symbol }, index) => {
+                <ol className="live-timeline font-mono" aria-label={t.recentChords}>
+                  {live.history.slice(-4).map((recorded, index) => {
                     const degree = visibleDegrees[index];
                     return (
-                      <li key={index} title={formatFrenchLabel(label, notation)}>
-                        <span className="live-degree" aria-label={degree ? undefined : "Degré indéterminé"}>{degree ?? "—"}</span>
+                      <li key={index} title={chordLabel(recorded)}>
+                        <span className="live-degree" aria-label={degree ? undefined : t.unknownDegree}>{degree ?? "—"}</span>
                         <span aria-hidden>·</span>
-                        <strong>{formatChordSymbol(symbol, notation)}</strong>
+                        <strong>{formatChordSymbol(recorded.symbol, notation)}</strong>
                       </li>
                     );
                   })}
                 </ol>
               ) : (
-                <p className="control-status">Les accords enregistrés apparaissent ici.</p>
+                <p className="control-status">{t.emptyProgression}</p>
               )}
             </div>
             <button type="button" className="segment live-clear-history" disabled={!live.history.length} onClick={live.clearHistory}>
-              Vider la frise
+              {t.clearProgression}
             </button>
           </div>
         </div>
       </section>
       <footer className="lesson-footer">
         <div className="footer-controls live-controls">
-          <button type="button" className="segment" aria-pressed={live.sustain} onClick={live.toggleSustain} aria-label="Maintenir (Sustain)">
-            <span className="live-action-full">Maintenir (Sustain)</span><span className="live-action-short">Maintenir</span>
+          <button type="button" className="segment" aria-pressed={live.sustain} onClick={live.toggleSustain} aria-label={t.sustain}>
+            {t.sustain}
           </button>
-          <button type="button" className="segment" aria-label="Enregistrer l’accord" disabled={!chord} onClick={() => { if (chord) live.saveChord(chord); }}>
+          <button type="button" className="segment" aria-label={t.recordChord} disabled={!chord} onClick={() => { if (chord) live.saveChord(chord); }}>
             <Bookmark aria-hidden size={15} />
-            <span className="live-action-full">Enregistrer l’accord</span><span className="live-action-short">Enregistrer</span>
+            <span className="live-action-full">{t.recordChord}</span><span className="live-action-short">{t.recordShort}</span>
           </button>
           <span className="action-divider" aria-hidden>·</span>
           <button type="button" className="segment" disabled={!analysis.notes.length} onClick={() => onPlayChord(analysis.notes.map(({ midi }) => midi))}>
             <AudioLines aria-hidden size={15} />
-            Écouter ensemble
+            {t.playChord}
           </button>
           <button type="button" className="segment" disabled={!live.pointerMidis.length} onClick={live.clearNotes}>
-            <Eraser aria-hidden size={15} /> Effacer
+            <Eraser aria-hidden size={15} /> {t.clear}
           </button>
         </div>
         {audioFailed && <AudioFeedback />}

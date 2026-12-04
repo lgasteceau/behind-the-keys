@@ -39,4 +39,4 @@
 
 ## Notation affichée
 
-- En français, les noms de notes sont Do, Ré, Mi, Fa, Sol, La et Si. En notation anglo-saxonne, les mêmes hauteurs s’affichent C, D, E, F, G, A et B. Les deux conventions conservent le numéro d’octave et l’altération. La préférence agit sur les libellés, et le MIDI reste la référence pour jouer et comparer les hauteurs.
+- En notation Do Ré Mi, les noms de notes sont Do, Ré, Mi, Fa, Sol, La et Si. En notation anglo-saxonne, les mêmes hauteurs s’affichent C, D, E, F, G, A et B. Les deux conventions conservent le numéro d’octave et l’altération. La préférence règle les noms affichés indépendamment de la langue de l’interface. Le MIDI reste la référence pour jouer et comparer les hauteurs.

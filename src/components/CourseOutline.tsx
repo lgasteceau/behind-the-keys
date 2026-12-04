@@ -1,3 +1,6 @@
+import { useMusicStore } from "@/store/useMusicStore";
+import { translations } from "@/data/i18n";
+import { formatNoteText } from "@/lib/noteDisplay";
 import { Check } from "lucide-react";
 import { chapters, type LessonId } from "@/data/curriculum";
 
@@ -7,11 +10,13 @@ export function CourseOutline({ lessonId, completed, onSelect, showSummaries = f
   onSelect: (id: LessonId) => void;
   showSummaries?: boolean;
 }) {
+  const t = useMusicStore((state) => translations[state.locale]);
+  const notation = useMusicStore((state) => state.notation);
   return (
-    <nav className="course-outline" aria-label="Chapitres et leçons">
-      {chapters.map((chapter, index) => (
-        <section key={chapter.title} className="outline-chapter">
-          <h3><span className="font-mono">{index + 1}.</span> {chapter.title}</h3>
+    <nav className="course-outline" aria-label={t.chaptersAndLessons}>
+      {chapters.map((chapter) => (
+        <section key={chapter.id} className="outline-chapter">
+          <h3><span className="font-mono">{chapter.id}.</span> {t.chapters[chapter.id]}</h3>
           <ol>
             {chapter.lessons.map((lesson) => (
               <li key={lesson.id}>
@@ -23,10 +28,10 @@ export function CourseOutline({ lessonId, completed, onSelect, showSummaries = f
                 >
                   <span className="outline-lesson-id font-mono">{lesson.id}</span>
                   <span>
-                    <strong>{lesson.title}</strong>
-                    {showSummaries && <span className="drawer-summary">{lesson.summary}</span>}
+                    <strong>{formatNoteText(t.lessons[lesson.id].title, notation)}</strong>
+                    {showSummaries && <span className="drawer-summary">{formatNoteText(t.lessons[lesson.id].summary, notation)}</span>}
                   </span>
-                  {completed.includes(lesson.id) && <Check role="img" aria-label="Réussie" size={16} className="outline-check" />}
+                  {completed.includes(lesson.id) && <Check role="img" aria-label={t.completed} size={16} className="outline-check" />}
                 </button>
               </li>
             ))}

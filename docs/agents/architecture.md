@@ -6,7 +6,7 @@
 - `src/lib/useMidi.ts` demande l’accès aux entrées Web MIDI sur action de l’utilisateur, suit les notes enfoncées par port et canal, et transmet à la page les attaques avec les notes maintenues au même instant pour l’audio et la validation.
 - `src/lib/useComputerKeyboard.ts` traduit les positions physiques du clavier d’ordinateur en numéros MIDI. La page réunit les notes maintenues des deux entrées pour le SVG et transmet les attaques au même moteur audio.
 - `src/components/PianoKeyboard.tsx` et `src/components/IntervalArcs.tsx` partagent les coordonnées de `pianoGeometry.ts` dans un seul SVG. Dans les leçons d’intervalle, le clavier trace l’arc lorsque deux notes sont sélectionnées. La page compose les vues du clavier et de la portée avec la barre de commandes.
-- `src/data/curriculum.ts` décrit les chapitres, les exemples et les hauteurs cibles des défis. Le store Zustand valide la sélection de notes, conserve les réussites dans `localStorage` et pilote le mode de visualisation. La sélection alimente le clavier et l’écoute.
+- `src/data/curriculum.ts` décrit les chapitres, les exemples et les hauteurs cibles des défis. `src/data/i18n.ts` fournit les textes du cours par identifiant de chapitre ou de leçon et les libellés de l’interface en français et en anglais. Le store Zustand valide la sélection de notes, conserve les réussites dans `localStorage` et pilote le mode de visualisation. La sélection alimente le clavier et l’écoute.
 - `src/components/VoiceLeading.tsx` affiche les déplacements calculés par le modèle musical entre Do majeur et le deuxième renversement de Fa majeur. Ce bandeau sert de référence pendant l’exploration des autres renversements. `src/components/Score.tsx` dispose la triade sur une portée SVG et affiche en Rayons X le rôle et le degré de chaque note.
 - `src/app/globals.css` définit les jetons du [design system](../design-system.md). Les vues Clavier et Partition partagent le même quadrillage et la même lecture des rôles harmoniques.
 - `src/components/Header.tsx` affiche l’explication, le défi et la navigation vers la leçon suivante. `src/components/LessonDrawer.tsx` contient le sommaire modal avec le repère de la leçon courante et les réussites.
@@ -26,7 +26,7 @@
 ## Réglages
 
 - Le panneau modal `src/components/SettingsPanel.tsx` est accessible depuis l’en-tête du cours et de l’analyse en direct. Le guide AZERTY et QWERTY utilise la même table de positions physiques que `useComputerKeyboard`.
-- `useMusicStore` charge et conserve la notation et le volume principal dans `localStorage`. `src/lib/noteDisplay.ts` met en forme les libellés à l’affichage. La frise conserve des accords réutilisables dans les deux notations.
+- `useMusicStore` charge et conserve la langue, la notation et le volume principal dans `localStorage`. Le sélecteur FR · EN applique la notation par défaut de la langue choisie. Le panneau Réglages permet ensuite de modifier la notation indépendamment. `src/lib/noteDisplay.ts` met en forme les noms des notes et les symboles d’accord à l’affichage. Les libellés de la frise sont reconstruits à partir des données harmoniques et suivent la langue et la notation courantes.
 - Le niveau principal est appliqué au gain en sortie de la réverbération du sampler. Il s’applique aux notes seules, aux accords et aux accompagnements, y compris si le volume est choisi avant le chargement du piano.
 
 ## Accueil et navigation du cours

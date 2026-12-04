@@ -1,3 +1,4 @@
+import { translations } from "@/data/i18n";
 import { Cable, RotateCcw, Settings, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { computerKeyboard, type ComputerLayout } from "@/lib/computerKeyboard";
@@ -5,11 +6,6 @@ import { formatMidi, type NoteNotation } from "@/lib/noteDisplay";
 import type { MidiStatus } from "@/lib/useMidi";
 import { useMusicStore } from "@/store/useMusicStore";
 import { keyByMidi } from "./pianoGeometry";
-
-const NOTATIONS = [
-  { value: "french", label: "Français", example: "Do Ré Mi" },
-  { value: "english", label: "Anglo-saxon", example: "C D E" },
-] as const;
 
 const PIANO_COLUMNS = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13];
 
@@ -45,12 +41,18 @@ export function SettingsPanel({ midiStatus, onConnectMidi, onReset }: {
   onConnectMidi: () => void;
   onReset?: () => void;
 }) {
+  const t = useMusicStore((state) => translations[state.locale]);
   const panel = useRef<HTMLDialogElement>(null);
   const [layout, setLayout] = useState<ComputerLayout>("azerty");
   const notation = useMusicStore((state) => state.notation);
   const setNotation = useMusicStore((state) => state.setNotation);
   const volume = useMusicStore((state) => state.masterVolume);
   const setVolume = useMusicStore((state) => state.setMasterVolume);
+
+  const notations = [
+    { value: "doremi", label: t.solfege, example: "Do Ré Mi" },
+    { value: "cde", label: t.letterNames, example: "C D E" },
+  ] as const;
 
   const canConnectMidi = midiStatus === "idle" || midiStatus === "denied";
   const showMidi = canConnectMidi || midiStatus === "connecting";
@@ -60,10 +62,10 @@ export function SettingsPanel({ midiStatus, onConnectMidi, onReset }: {
       <button
         type="button"
         className="segment settings-icon"
-        aria-label="Réglages"
+        aria-label={t.settings}
         aria-haspopup="dialog"
         aria-controls="settings-panel"
-        title="Réglages"
+        title={t.settings}
         onClick={() => panel.current?.showModal()}
       >
         <Settings aria-hidden size={18} strokeWidth={1.65} />
@@ -71,20 +73,20 @@ export function SettingsPanel({ midiStatus, onConnectMidi, onReset }: {
       <dialog ref={panel} id="settings-panel" className="settings-panel" aria-labelledby="settings-title">
         <div className="settings-content">
           <div className="drawer-header">
-            <h2 id="settings-title">Réglages</h2>
-            <button type="button" className="segment settings-icon" aria-label="Fermer les réglages" onClick={() => panel.current?.close()} autoFocus>
+            <h2 id="settings-title">{t.settings}</h2>
+            <button type="button" className="segment settings-icon" aria-label={t.closeSettings} onClick={() => panel.current?.close()} autoFocus>
               <X aria-hidden size={18} />
             </button>
           </div>
 
           {(onReset || showMidi) && (
-            <div className="settings-commands control-group" role="group" aria-label="Commandes du laboratoire">
+            <div className="settings-commands control-group" role="group" aria-label={t.labControls}>
               {onReset && (
-                <button type="button" className="segment" aria-label="Réinitialiser l’exercice" onClick={() => {
+                <button type="button" className="segment" aria-label={t.resetExercise} onClick={() => {
                   onReset();
                   panel.current?.close();
                 }}>
-                  <RotateCcw aria-hidden size={15} /> Réinitialiser
+                  <RotateCcw aria-hidden size={15} /> {t.reset}
                 </button>
               )}
               {showMidi && (
@@ -92,16 +94,16 @@ export function SettingsPanel({ midiStatus, onConnectMidi, onReset }: {
                   panel.current?.close();
                   onConnectMidi();
                 }}>
-                  <Cable aria-hidden size={15} /> Activer le MIDI
+                  <Cable aria-hidden size={15} /> {t.enableMidi}
                 </button>
               )}
             </div>
           )}
 
           <fieldset className="settings-section">
-            <legend>Notation des notes</legend>
+            <legend>{t.noteNotation}</legend>
             <div className="settings-option-grid">
-              {NOTATIONS.map(({ value, label, example }) => (
+              {notations.map(({ value, label, example }) => (
                 <label key={value} className="settings-option">
                   <input type="radio" name="note-notation" checked={notation === value} onChange={() => setNotation(value)} />
                   <span>{label} <small className="font-mono">{example}</small></span>
@@ -112,7 +114,7 @@ export function SettingsPanel({ midiStatus, onConnectMidi, onReset }: {
 
           <div className="settings-section">
             <div className="settings-row">
-              <label htmlFor="settings-volume">Volume principal</label>
+              <label htmlFor="settings-volume">{t.masterVolume}</label>
               <span className="settings-volume-value font-mono" aria-hidden="true">{volume} %</span>
             </div>
             <input id="settings-volume" type="range" min="0" max="100" step="1" value={volume} aria-valuetext={`${volume} %`} onChange={(event) => setVolume(event.currentTarget.valueAsNumber)} />
@@ -120,8 +122,8 @@ export function SettingsPanel({ midiStatus, onConnectMidi, onReset }: {
 
           <section className="settings-section" aria-labelledby="settings-keyboard-title">
             <div className="settings-row">
-              <h3 id="settings-keyboard-title">Clavier d’ordinateur</h3>
-              <div className="control-group" role="group" aria-label="Disposition du clavier">
+              <h3 id="settings-keyboard-title">{t.computerKeyboard}</h3>
+              <div className="control-group" role="group" aria-label={t.keyboardLayout}>
                 <button type="button" className="segment font-mono" aria-pressed={layout === "azerty"} onClick={() => setLayout("azerty")}>AZERTY</button>
                 <button type="button" className="segment font-mono" aria-pressed={layout === "qwerty"} onClick={() => setLayout("qwerty")}>QWERTY</button>
               </div>

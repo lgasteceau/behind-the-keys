@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import type { HarmonicRole, IdentifiedChord } from "@/lib/musicTheory";
 import { formatPitch } from "@/lib/noteDisplay";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { translations } from "@/data/i18n";
 import { useMusicStore } from "@/store/useMusicStore";
 import { HARMONIC_COLORS } from "./harmonicColors";
 
@@ -14,17 +15,10 @@ const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
 const NATURALS = [0, 2, 4, 5, 7, 9, 11];
 const ACCIDENTALS = ["♭♭", "♭", "", "♯", "♯♯"];
 const ROLE_STEPS = { root: 0, third: 2, fifth: 4, seventh: 6 };
-const LIVE_ROLES = {
-  root: ["Fondamentale", "Fond."],
-  third: ["Tierce", "Tierce"],
-  fifth: ["Quinte", "Quinte"],
-  seventh: ["Septième", "Sept."],
-} as const;
-const ROLE_LABELS = { root: "Root", third: "3rd", fifth: "5th", seventh: "7th" } as const;
 const STAFF_LINES = [0, 2, 4, 6, 8];
 const CLEFS = {
-  treble: { bottom: 30, glyph: "𝄞", label: "clé de Sol", x: 28, y: 150, size: 78 },
-  bass: { bottom: 18, glyph: "𝄢", label: "clé de Fa", x: 30, y: 136, size: 75 },
+  treble: { bottom: 30, glyph: "𝄞", id: "treble", x: 28, y: 150, size: 78 },
+  bass: { bottom: 18, glyph: "𝄢", id: "bass", x: 30, y: 136, size: 75 },
 } as const;
 
 function staffY(step: number) {
@@ -60,6 +54,7 @@ export function Score({ notes, xRay, harmony }: {
   xRay: boolean;
   harmony?: ScoreHarmony;
 }) {
+  const t = useMusicStore((state) => translations[state.locale]);
   const notation = useMusicStore((state) => state.notation);
   const reducedMotion = useReducedMotion();
   if (notes.length === 0) return null;
@@ -71,7 +66,7 @@ export function Score({ notes, xRay, harmony }: {
     const fullName = harmony ? name + accidental : name;
     return { midi, role, name: formatPitch(fullName + octave, notation), degree, accidental, step: octave * 7 + letter };
   });
-  const referenceLabel = harmony ? "depuis la fondamentale" : `par rapport à ${formatPitch("C", notation)}`;
+  const referenceLabel = harmony ? t.rootReference : t.relativeTo(formatPitch("C", notation));
 
   const ledgerCount = (bottom: number) =>
     pitches.reduce((total, pitch) => total + ledgerSteps(pitch.step - bottom).length, 0);
@@ -84,9 +79,9 @@ export function Score({ notes, xRay, harmony }: {
   const lastY = staffY(pitches[pitches.length - 1].step - clef.bottom);
   const transition = { duration: reducedMotion ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] as const };
   const noteLabels = pitches.map(({ name, role, degree }) =>
-    xRay && role ? `${name}, ${harmony ? LIVE_ROLES[role][0] : ROLE_LABELS[role]}, degré ${degree} ${referenceLabel}` : name,
+    xRay && role ? `${name}, ${t.roles[role]}, ${t.noteDegree(degree, referenceLabel)}` : name,
   );
-  const label = `Portée en ${clef.label} : ${noteLabels.join(", ")}`;
+  const label = t.staff(t.clefs[clef.id], noteLabels.join(", "));
   const minY = Math.min(0, lastY - (stemUp ? 42 : 16));
   const maxY = Math.max(218, firstY + (stemUp ? 16 : 42));
   const badges = [...new Set(pitches.flatMap(({ role }) => role ? [role] : []))];
@@ -109,7 +104,7 @@ export function Score({ notes, xRay, harmony }: {
         strokeWidth={2}
       />
       {xRay && (
-        <text x={266} y={201} fill="var(--muted)" fontSize={12} className="font-mono">{harmony ? "Degrés de l’accord" : `Degrés ${referenceLabel}`}</text>
+        <text x={266} y={201} fill="var(--muted)" fontSize={12} className="font-mono">{harmony ? t.chordDegrees : t.scaleDegrees(referenceLabel)}</text>
       )}
       {pitches.map((pitch, index) => {
         const step = pitch.step - clef.bottom;
@@ -133,7 +128,7 @@ export function Score({ notes, xRay, harmony }: {
                 />
                 <rect x={266} y={badgeY - 16} width={168} height={32} fill="var(--key-face)" stroke="var(--line)" vectorEffect="non-scaling-stroke" />
                 <rect x={266} y={badgeY - 16} width={3} height={32} fill={color} />
-                <text x={280} y={badgeY} dominantBaseline="central" fontSize={14} fill="var(--ink)">{harmony ? LIVE_ROLES[pitch.role][1] : ROLE_LABELS[pitch.role]} · {pitch.degree}</text>
+                <text x={280} y={badgeY} dominantBaseline="central" fontSize={14} fill="var(--ink)">{t.shortRoles[pitch.role]} · {pitch.degree}</text>
                 <text x={424} y={badgeY} dominantBaseline="central" textAnchor="end" fontSize={13} fill="var(--muted)">{pitch.name}</text>
               </g>
             )}

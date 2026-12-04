@@ -1,17 +1,19 @@
+import { translations } from "@/data/i18n";
 import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
 import type { linkChordVoices } from "@/lib/musicTheory";
-import { formatFrenchLabel, formatMidi } from "@/lib/noteDisplay";
+import { formatNoteText, formatMidi } from "@/lib/noteDisplay";
 import { useMusicStore } from "@/store/useMusicStore";
 
 export function VoiceLeading({ movements, caption }: {
   movements: ReturnType<typeof linkChordVoices>;
   caption?: string;
 }) {
+  const t = useMusicStore((state) => translations[state.locale]);
   const notation = useMusicStore((state) => state.notation);
 
   return (
     <figure className="voice-movements">
-      <figcaption className="voice-caption">{caption ?? formatFrenchLabel("Do majeur → Fa majeur au 2e renversement", notation)}</figcaption>
+      <figcaption className="voice-caption">{caption ?? formatNoteText(t.voiceLeading, notation)}</figcaption>
       <ul className={movements.length === 4 ? "grid grid-cols-4" : "grid grid-cols-3"}>
         {movements.map(({ from, to, semitones }) => {
           const Arrow = semitones < 0 ? ArrowDown : semitones > 0 ? ArrowUp : ArrowRight;
@@ -21,7 +23,7 @@ export function VoiceLeading({ movements, caption }: {
                 {formatMidi(from.midi, notation)} <Arrow aria-hidden size={12} /> {formatMidi(to.midi, notation)}
               </span>
               <span className={semitones === 0 ? "font-medium" : "font-mono"}>
-                {semitones === 0 ? "Note commune" : `${semitones > 0 ? "+" : "−"}${Math.abs(semitones)}`}
+                {semitones === 0 ? t.commonTone : `${semitones > 0 ? "+" : "−"}${Math.abs(semitones)}`}
               </span>
             </li>
           );

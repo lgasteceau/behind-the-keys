@@ -1,13 +1,8 @@
+import { translations } from "@/data/i18n";
 import { AudioLines, ListMusic, Repeat2, ScanLine, Square } from "lucide-react";
 import type { Inversion, TriadQuality } from "@/lib/musicTheory";
-import { formatFrenchLabel } from "@/lib/noteDisplay";
+import { formatNoteText } from "@/lib/noteDisplay";
 import { useMusicStore } from "@/store/useMusicStore";
-
-const INVERSIONS = [
-  { value: 0, label: "Fondamental", fullLabel: "État fondamental" },
-  { value: 1, label: "1er renv.", fullLabel: "Premier renversement" },
-  { value: 2, label: "2e renv.", fullLabel: "Deuxième renversement" },
-] as const;
 
 export type LessonControls =
   | { quality?: TriadQuality; onQuality: (quality: TriadQuality) => void }
@@ -49,6 +44,7 @@ type ControlBarProps = {
 };
 
 export function ControlBar({ controls, hasNotes, onPlayChord, onPlayArpeggio, audioFailed }: ControlBarProps) {
+  const t = useMusicStore((state) => translations[state.locale]);
   const notation = useMusicStore((state) => state.notation);
   return (
     <footer className="lesson-footer">
@@ -58,35 +54,35 @@ export function ControlBar({ controls, hasNotes, onPlayChord, onPlayArpeggio, au
             type="button"
             className="segment"
             aria-pressed={controls.loopRunning}
-            title={controls.loopLoading ? "Annuler le chargement" : controls.loopRunning ? "Arrêter la boucle" : "Lancer la boucle"}
+            title={controls.loopLoading ? t.cancelLoading : controls.loopRunning ? t.stopLoop : t.startLoop}
             onClick={controls.onLoop}
           >
             {controls.loopRunning ? <Square aria-hidden size={15} /> : <Repeat2 aria-hidden size={15} />}
-            Boucle d’accompagnement
+            {t.loop}
           </button>
         ) : "degrees" in controls ? (
-          <Selections label={formatFrenchLabel("Degrés de Do majeur", notation)} options={controls.degrees} />
+          <Selections label={formatNoteText(t.majorDegrees, notation)} options={controls.degrees} />
         ) : "chords" in controls ? (
-          <Selections label="Accords" options={controls.chords} />
+          <Selections label={t.chords} options={controls.chords} />
         ) : "measures" in controls ? (
-          <Selections label="Mesures du Prélude" options={controls.measures} />
+          <Selections label={t.preludeMeasures} options={controls.measures} />
         ) : "onInversion" in controls ? (
-          <div className="control-group" role="group" aria-label={formatFrenchLabel("Renversement de Fa majeur", notation)}>
-            {INVERSIONS.map(({ value, label, fullLabel }) => (
+          <div className="control-group" role="group" aria-label={formatNoteText(t.fInversions, notation)}>
+            {([0, 1, 2] as const).map((value) => (
               <button
                 key={value}
                 type="button"
                 className="segment"
-                aria-label={`${label} ${value}, ${fullLabel}`}
+                aria-label={t.inversions[value]}
                 aria-pressed={controls.inversion === value}
                 onClick={() => controls.onInversion(value)}
               >
-                {label} <span className="control-data">{value}</span>
+                {t.shortInversions[value]} <span className="control-data">{value}</span>
               </button>
             ))}
           </div>
         ) : "examples" in controls ? (
-          <div className="control-group" role="group" aria-label="Exemples à écouter">
+          <div className="control-group" role="group" aria-label={t.listenExamples}>
             {controls.examples.map(({ label, shortLabel, detail, active, onSelect }) => (
               <button key={label} type="button" className="segment" aria-label={detail ? `${label} ${detail}` : label} aria-pressed={active} onClick={onSelect}>
                 {shortLabel ?? label} {detail && <span className="control-data">{detail}</span>}
@@ -94,36 +90,36 @@ export function ControlBar({ controls, hasNotes, onPlayChord, onPlayArpeggio, au
             ))}
           </div>
         ) : (
-          <div className="control-group" role="group" aria-label="Qualité de la triade">
+          <div className="control-group" role="group" aria-label={t.triadQuality}>
             {(["major", "minor"] as const).map((quality) => (
-              <button key={quality} type="button" className="segment" aria-pressed={controls.quality === quality} onClick={() => controls.onQuality(quality)}>
-                {quality === "major" ? "Majeur" : "Mineur"} <span className="control-data">{quality === "major" ? "4 + 3" : "3 + 4"}</span>
+              <button key={quality} type="button" className="segment triad-quality" aria-pressed={controls.quality === quality} onClick={() => controls.onQuality(quality)}>
+                {t.qualities[quality]} <span className="control-data">{quality === "major" ? "4 + 3" : "3 + 4"}</span>
               </button>
             ))}
           </div>
         )}
         {!("onLoop" in controls) && <span className="action-divider" aria-hidden>·</span>}
         {"onCadence" in controls ? (
-          <button type="button" className="segment" aria-pressed={controls.cadencePlaying} title={controls.cadencePlaying ? "Arrêter la cadence" : "Écouter la cadence"} onClick={controls.onCadence}>
+          <button type="button" className="segment" aria-pressed={controls.cadencePlaying} title={controls.cadencePlaying ? t.stopCadence : t.playCadence} onClick={controls.onCadence}>
             {controls.cadencePlaying ? <Square aria-hidden size={15} /> : <AudioLines aria-hidden size={15} />}
             {controls.cadenceLabel}
           </button>
         ) : "onPreludeArpeggio" in controls ? (
-          <div className="control-group" role="group" aria-label="Écouter et analyser la mesure">
+          <div className="control-group" role="group" aria-label={t.listenAnalyze}>
             <button type="button" className="segment" onClick={controls.onPreludeArpeggio}>
-              <ListMusic aria-hidden size={15} /> Écouter note à note
+              <ListMusic aria-hidden size={15} /> {t.playArpeggio}
             </button>
             <button type="button" className="segment" aria-pressed={controls.xRay} onClick={controls.onXRay}>
-              <ScanLine aria-hidden size={15} /> Rayons X
+              <ScanLine aria-hidden size={15} /> {t.xRay}
             </button>
           </div>
         ) : "onLoop" in controls ? null : (
-          <div className="control-group" role="group" aria-label="Écouter les notes">
+          <div className="control-group" role="group" aria-label={t.listenNotes}>
             <button type="button" className="segment" disabled={!hasNotes} onClick={onPlayChord}>
-              <AudioLines aria-hidden size={15} /> Écouter ensemble
+              <AudioLines aria-hidden size={15} /> {t.playChord}
             </button>
             <button type="button" className="segment" disabled={!hasNotes} onClick={onPlayArpeggio}>
-              <ListMusic aria-hidden size={15} /> Écouter note à note
+              <ListMusic aria-hidden size={15} /> {t.playArpeggio}
             </button>
           </div>
         )}
@@ -134,5 +130,6 @@ export function ControlBar({ controls, hasNotes, onPlayChord, onPlayArpeggio, au
 }
 
 export function AudioFeedback() {
-  return <p role="alert" className="control-status">Audio indisponible. Réessaie en jouant une touche.</p>;
+  const t = useMusicStore((state) => translations[state.locale]);
+  return <p role="alert" className="control-status">{t.audioError}</p>;
 }

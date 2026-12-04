@@ -1,3 +1,5 @@
+import { useMusicStore } from "@/store/useMusicStore";
+import { translations } from "@/data/i18n";
 import { X } from "lucide-react";
 import type { Ref } from "react";
 import type { LessonId } from "@/data/curriculum";
@@ -10,6 +12,7 @@ export function LessonDrawer({ dialogRef, lessonId, completed, onClose, onSelect
   onClose: () => void;
   onSelect: (id: LessonId) => void;
 }) {
+  const t = useMusicStore((state) => translations[state.locale]);
   return (
     <dialog
       id="lesson-drawer"
@@ -22,8 +25,8 @@ export function LessonDrawer({ dialogRef, lessonId, completed, onClose, onSelect
     >
       <div className="drawer-content">
         <div className="drawer-header">
-          <h2 id="lesson-drawer-title">Sommaire du cours</h2>
-          <button type="button" className="segment" aria-label="Fermer le sommaire" onClick={onClose} autoFocus>
+          <h2 id="lesson-drawer-title">{t.courseOutline}</h2>
+          <button type="button" className="segment" aria-label={t.closeOutline} onClick={onClose} autoFocus>
             <X aria-hidden size={20} />
           </button>
         </div>

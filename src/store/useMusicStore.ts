@@ -1,18 +1,24 @@
 import { create } from "zustand";
-import { CLOSE_F_INVERSION, DO_3, DO_4, FA_3, cadenceDegrees, improvisationGoal, improvisationMidis, jazzChords, jazzOrder, lessons, preludeMeasures, primaryDegrees, seventhTargets, type JazzDegree, type LessonId } from "@/data/curriculum";
-import { buildTriad, noteNameToMidi, type Inversion, type PrimaryDegree, type TriadQuality } from "@/lib/musicTheory";
-import type { NoteNotation } from "@/lib/noteDisplay";
+import { CLOSE_F_INVERSION, DO_3, DO_4, FA_3, cadenceDegrees, improvisationGoal, improvisationMidis, jazzChords, jazzOrder, lessons, preludeMeasures, primaryDegrees, seventhTargets, type JazzDegree, type LessonId } from "../data/curriculum";
+import { buildTriad, noteNameToMidi, type Inversion, type PrimaryDegree, type TriadQuality } from "../lib/musicTheory";
+import type { Locale } from "../data/i18n";
+import type { NoteNotation } from "../lib/noteDisplay";
 
 const PREFERENCES_KEY = "behind-the-keys:preferences";
-type MusicPreferences = { notation: NoteNotation; masterVolume: number };
-const DEFAULT_PREFERENCES: MusicPreferences = { notation: "french", masterVolume: 100 };
+type MusicPreferences = { locale: Locale; notation: NoteNotation; masterVolume: number };
+const DEFAULT_NOTATION = { fr: "doremi", en: "cde" } as const;
+const DEFAULT_PREFERENCES: MusicPreferences = { locale: "fr", notation: DEFAULT_NOTATION.fr, masterVolume: 100 };
 
 function readPreferences(): MusicPreferences {
   try {
-    const saved: Partial<MusicPreferences> | null = JSON.parse(localStorage.getItem(PREFERENCES_KEY) ?? "null");
+    const saved: (Partial<Omit<MusicPreferences, "notation">> & { notation?: string }) | null = JSON.parse(localStorage.getItem(PREFERENCES_KEY) ?? "null");
     const volume = saved?.masterVolume;
+    const locale = saved?.locale === "en" ? "en" : "fr";
+    const notation = saved?.notation;
     return {
-      notation: saved?.notation === "english" ? "english" : DEFAULT_PREFERENCES.notation,
+      locale,
+      notation: notation === "cde" || notation === "english" ? "cde"
+        : notation === "doremi" || notation === "french" ? "doremi" : DEFAULT_NOTATION[locale],
       masterVolume: typeof volume === "number" && Number.isFinite(volume) ? clampVolume(volume) : DEFAULT_PREFERENCES.masterVolume,
     };
   } catch {
@@ -24,9 +30,9 @@ function clampVolume(volume: number) {
   return Math.min(100, Math.max(0, Math.round(volume)));
 }
 
-function savePreferences({ notation, masterVolume }: MusicPreferences) {
+function savePreferences({ locale, notation, masterVolume }: MusicPreferences) {
   try {
-    localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ notation, masterVolume }));
+    localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ locale, notation, masterVolume }));
   } catch {
     // The controls still work for the current session.
   }
@@ -70,6 +76,7 @@ function completeLesson(id: LessonId, completed: readonly LessonId[]): readonly 
 
 type MusicState = MusicPreferences & {
   loadPreferences: () => void;
+  setLocale: (locale: Locale) => void;
   setNotation: (notation: NoteNotation) => void;
   setMasterVolume: (volume: number) => void;
   lessonId: LessonId;
@@ -137,7 +144,7 @@ function startLesson(id: LessonId) {
 function applyNotes(state: MusicState, midis: readonly number[]): Partial<MusicState> {
   const lesson = lessons.find(({ id }) => id === state.lessonId)!;
   const activeMidis = [...midis].sort((a, b) => a - b);
-  if (!("targetMidis" in lesson.challenge) || !sameNotes(activeMidis, lesson.challenge.targetMidis)) return { activeMidis };
+  if (!("targetMidis" in lesson) || !sameNotes(activeMidis, lesson.targetMidis)) return { activeMidis };
 
   return {
     activeMidis,
@@ -152,6 +159,11 @@ export const useMusicStore = create<MusicState>((set, get) => ({
   completed: [],
   ...DEFAULT_PREFERENCES,
   loadPreferences: () => set(readPreferences()),
+  setLocale: (locale) => {
+    if (get().locale === locale) return;
+    set({ locale, notation: DEFAULT_NOTATION[locale] });
+    savePreferences(get());
+  },
   setNotation: (notation) => {
     set({ notation });
     savePreferences(get());
@@ -270,7 +282,7 @@ export const useMusicStore = create<MusicState>((set, get) => ({
       if (degree) state.selectJazzChord(degree, true);
     } else if (lesson.kind === "seventh") {
       if (seventhTargets.includes(midi) && sameNotes(state.activeMidis, pitches(SOURCE_CHORD))) state.playKey(midi);
-    } else if ("targetMidis" in lesson.challenge && sameNotes(held, lesson.challenge.targetMidis)) {
+    } else if ("targetMidis" in lesson && sameNotes(held, lesson.targetMidis)) {
       state.selectNotes(held);
     } else if ("initialMidis" in lesson && midi >= DO_3 && midi <= LAST_VISIBLE_MIDI && !state.activeMidis.includes(midi)) {
       state.selectNotes([...state.activeMidis, midi]);

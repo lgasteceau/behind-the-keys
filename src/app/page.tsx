@@ -13,9 +13,10 @@ import { PreludeScore } from "@/components/PreludeScore";
 import { Score } from "@/components/Score";
 import { VoiceLeading } from "@/components/VoiceLeading";
 import { CLOSE_F_INVERSION, DO_4, FA_3, accompaniment, cadenceDegrees, cadenceOrder, improvisationGoal, improvisationMidis, jazzChords, jazzOrder, lessons, preludeMeasures, primaryDegrees, seventhExamples, type LessonId } from "@/data/curriculum";
+import { translations } from "@/data/i18n";
 import { initializeAudio, playAccompaniment, playArpeggio, playChord, playChordSequence, playNote, playPreludeArpeggio, setMasterVolume } from "@/lib/audioEngine";
 import { buildTriad, linkChordVoices, linkTriadVoices } from "@/lib/musicTheory";
-import { formatChordSymbol, formatFrenchLabel, formatMidi } from "@/lib/noteDisplay";
+import { formatChordSymbol, formatNoteText, formatMidi } from "@/lib/noteDisplay";
 import { useComputerKeyboard } from "@/lib/useComputerKeyboard";
 import { useMidi } from "@/lib/useMidi";
 import { useLiveAnalyzerStore } from "@/store/useLiveAnalyzerStore";
@@ -24,14 +25,15 @@ import { sameNotes, SOURCE_CHORD, useMusicStore } from "@/store/useMusicStore";
 const CLOSE_VOICE_MOVEMENTS = linkTriadVoices(SOURCE_CHORD, buildTriad(FA_3, "major", CLOSE_F_INVERSION));
 
 const ROLES = [
-  ["root", "R", "Fondamentale"],
-  ["third", "3", "Tierce"],
-  ["fifth", "5", "Quinte"],
-  ["seventh", "7", "Septième"],
+  ["root", "R"],
+  ["third", "3"],
+  ["fifth", "5"],
+  ["seventh", "7"],
 ] as const;
 
 export default function Page() {
   const music = useMusicStore();
+  const t = translations[music.locale];
   const [mode, setMode] = useState<AppMode>("home");
   const [audioFailed, setAudioFailed] = useState(false);
   const [cadencePlaying, setCadencePlaying] = useState(false);
@@ -52,7 +54,7 @@ export default function Page() {
   const isJazzLesson = lesson.kind === "jazz";
   const jazzChord = jazzChords[music.jazzDegree];
   const noteName = (midi: number) => formatMidi(midi, music.notation);
-  const frenchLabel = (label: string) => formatFrenchLabel(label, music.notation);
+  const noteText = (label: string) => formatNoteText(label, music.notation);
   const chordSymbol = (symbol: string) => formatChordSymbol(symbol, music.notation);
   const jazzLabel = ({ degree, symbol }: typeof jazzChord) => `${degree} · ${chordSymbol(symbol)}`;
   const isSeventhLesson = lesson.kind === "seventh";
@@ -74,7 +76,6 @@ export default function Page() {
   useEffect(() => {
     const store = useMusicStore.getState();
     store.loadProgress();
-    store.loadPreferences();
     setMasterVolume(useMusicStore.getState().masterVolume);
     const unsubscribe = useMusicStore.subscribe((state, previous) => {
       if (state.masterVolume !== previous.masterVolume) setMasterVolume(state.masterVolume);
@@ -182,7 +183,7 @@ export default function Page() {
     loopLoading: loopRunning && music.accompanimentIndex === null,
   } : isCadenceLesson ? {
     degrees: primaryDegrees.map((degree) => ({
-      label: `${cadenceDegrees[degree].numeral} · ${frenchLabel(cadenceDegrees[degree].name)}`,
+      label: `${cadenceDegrees[degree].numeral} · ${noteText(t.degreeNames[degree])}`,
       compactLabel: cadenceDegrees[degree].numeral,
       active: chordSelected && music.degree === degree,
       onSelect: () => {
@@ -196,7 +197,7 @@ export default function Page() {
       (degree) => cadenceDegrees[degree].notes.map(({ midi }) => midi),
       (degree) => music.selectDegree(degree, false),
     ),
-    cadenceLabel: "Cadence I–IV–V–I",
+    cadenceLabel: t.primaryCadence,
     cadencePlaying,
   } : isJazzLesson ? {
     degrees: jazzOrder.map((degree) => ({
@@ -213,12 +214,13 @@ export default function Page() {
       (degree) => jazzChords[degree].notes.map(({ midi }) => midi),
       (degree) => music.selectJazzChord(degree, false),
     ),
-    cadenceLabel: "Cadence II–V–I",
+    cadenceLabel: t.jazzCadence,
     cadencePlaying,
   } : isSeventhLesson ? {
     chords: seventhExamples.map((option) => ({
       ...option,
-      label: frenchLabel(option.label),
+      label: noteText(t.examples[option.id]),
+      compactLabel: noteText(t.shortExamples[option.id]),
       active: option === seventh,
       onSelect: () => {
         const midis = option.notes.map(({ midi }) => midi);
@@ -228,7 +230,7 @@ export default function Page() {
     })),
   } : isPreludeLesson ? {
     measures: preludeMeasures.map(({ number }, index) => ({
-      label: `Mesure ${number}`,
+      label: `${t.measure} ${number}`,
       compactLabel: String(number),
       active: music.preludeIndex === index,
       onSelect: () => {
@@ -263,7 +265,8 @@ export default function Page() {
   } : {
     examples: lesson.examples.map((example) => ({
       ...example,
-      label: frenchLabel(example.label),
+      label: noteText(t.examples[example.id]),
+      shortLabel: t.shortExamples[example.id],
       active: example === activeExample,
       onSelect: () => {
         music.selectNotes(example.midis);
@@ -319,7 +322,7 @@ export default function Page() {
             onSelect={selectLesson}
           />
 
-          <section aria-label="Laboratoire" className="lesson-lab">
+          <section aria-label={t.lab} className="lesson-lab">
             {isChordLesson && (
               <LabToolbar
                 view={music.view}
@@ -334,42 +337,42 @@ export default function Page() {
               <div className="lab-readout">
                 {isImprovisationLesson ? (
                   <>
-                    <p className="lab-chord">{frenchLabel("Pentatonique de Do")} <span className="cadence-function">{improvisationMidis.map((midi) => noteName(midi).replace(/\d+$/, "")).join(" · ")}</span></p>
-                    <p className="control-status font-mono" role="status">{music.improvisedMidis.length} / {improvisationGoal} notes différentes</p>
+                    <p className="lab-chord">{noteText(t.pentatonic)} <span className="cadence-function">{improvisationMidis.map((midi) => noteName(midi).replace(/\d+$/, "")).join(" · ")}</span></p>
+                    <p className="control-status font-mono" role="status">{music.improvisedMidis.length} / {improvisationGoal} {t.distinctNotes}</p>
                   </>
                 ) : isInversionLesson ? (
-                  <div className="control-group chord-comparison" role="group" aria-label="Accord à comparer">
+                  <div className="control-group chord-comparison" role="group" aria-label={t.compareChord}>
                     <button type="button" className="segment" aria-pressed={chordSelected && music.comparison === "source"} onClick={() => music.setComparison("source")}>
-                      <span className="font-mono">I</span> {frenchLabel("Do majeur")}
+                      <span className="font-mono">I</span> {noteText(t.cMajor)}
                     </button>
                     <button type="button" className="segment" aria-pressed={chordSelected && music.comparison === "target"} onClick={() => music.setComparison("target")}>
-                      <span className="font-mono">IV</span> {frenchLabel("Fa majeur")}
+                      <span className="font-mono">IV</span> {noteText(t.fMajor)}
                     </button>
                   </div>
                 ) : isPreludeLesson ? (
                   <p className="lab-chord">
                     {music.xRay
-                      ? <><span className="font-mono">{measure.degree} · {chordSymbol(measure.symbol)}</span> · {frenchLabel(measure.name)}</>
-                      : `Mesure ${measure.number} · Arpège`}
+                      ? <><span className="font-mono">{measure.degree} · {chordSymbol(measure.symbol)}</span> · {noteText(t.preludeNames[measure.number])}</>
+                      : `${t.measure} ${measure.number} · ${t.arpeggio}`}
                   </p>
                 ) : isCadenceLesson && chordSelected ? (
                   <p className="lab-chord">
-                    <span className="font-mono">{selectedDegree.numeral}</span> · {frenchLabel(selectedDegree.name)}
-                    <span className="cadence-function">{selectedDegree.function}</span>
+                    <span className="font-mono">{selectedDegree.numeral}</span> · {noteText(t.degreeNames[music.degree])}
+                    <span className="cadence-function">{t.degreeFunctions[music.degree]}</span>
                   </p>
                 ) : (
                   <p className="lab-chord">
-                    {chordSelected ? (isJazzLesson ? jazzLabel(jazzChord) : frenchLabel(seventh && isSeventhLesson ? seventh.name : music.quality === "major" ? "Do majeur" : "Do mineur"))
-                      : activeExample ? frenchLabel(activeExample.label) : (music.activeMidis.map(noteName).join(" · ") || "Sélectionne une touche")}
+                    {chordSelected ? (isJazzLesson ? jazzLabel(jazzChord) : noteText(seventh && isSeventhLesson ? t.seventhNames[seventh.id] : music.quality === "major" ? t.cMajor : t.cMinor))
+                      : activeExample ? noteText(t.examples[activeExample.id]) : (music.activeMidis.map(noteName).join(" · ") || t.pickKey)}
                   </p>
                 )}
                 {isChordLesson && (music.view === "keyboard" || music.xRay) && (
-                  <ul className="role-legend" aria-label="Rôles harmoniques">
-                    {ROLES.filter(([role]) => role !== "seventh" || isSeventhLesson || isJazzLesson).map(([role, symbol, label]) => (
+                  <ul className="role-legend" aria-label={t.harmonicRoles}>
+                    {ROLES.filter(([role]) => role !== "seventh" || isSeventhLesson || isJazzLesson).map(([role, symbol]) => (
                       <li key={role}>
                         <span className="role-marker" style={{ backgroundColor: HARMONIC_COLORS[role] }} aria-hidden />
                         <span className="font-mono" aria-hidden>{symbol}</span>
-                        <span>{label}</span>
+                        <span>{t.roles[role]}</span>
                       </li>
                     ))}
                   </ul>
@@ -386,19 +389,19 @@ export default function Page() {
                     showArcs={!isImprovisationLesson && (lesson.kind !== "interval" || notes.length === 2)}
                     spellBFlat={isSeventhLesson}
                     showSeventhSpan={isSeventhLesson}
-                    targetMidis={"targetMidis" in lesson.challenge ? lesson.challenge.targetMidis : undefined}
+                    targetMidis={"targetMidis" in lesson ? lesson.targetMidis : undefined}
                     onPlayNote={onPlayKey}
                   />
                 ) : chordSelected ? (
                   <Score notes={chord} xRay={music.xRay} />
                 ) : (
-                  <p className="control-status">Choisis un accord dans les commandes pour l’afficher sur la portée.</p>
+                  <p className="control-status">{t.pickChord}</p>
                 )}
               </div>
             </div>
 
             {isImprovisationLesson && (
-              <ol className="accompaniment-grid font-mono" aria-label="Grille d’accompagnement">
+              <ol className="accompaniment-grid font-mono" aria-label={t.backingProgression}>
                 {accompaniment.map(({ label }, index) => (
                   <li key={label} aria-current={music.accompanimentIndex === index ? "step" : undefined}>{chordSymbol(label)}</li>
                 ))}

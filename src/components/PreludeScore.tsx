@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import type { PreludeMeasure } from "@/data/curriculum";
 import { formatChordSymbol, formatMidi } from "@/lib/noteDisplay";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { translations } from "@/data/i18n";
 import { useMusicStore } from "@/store/useMusicStore";
 import { HARMONIC_COLORS } from "./harmonicColors";
 
@@ -9,13 +10,13 @@ const STAFF_BOTTOM = 124;
 const NATURAL_STEPS = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
 const staffY = (step: number) => STAFF_BOTTOM - step * 6;
 const staffStep = (midi: number) => (Math.floor(midi / 12) - 5) * 7 + NATURAL_STEPS[midi % 12] - 2;
-const roleLabels = { root: "Fondamentale", third: "Tierce", fifth: "Quinte", seventh: "Septième" } as const;
 
 export function PreludeScore({ measure, previous, xRay }: {
   measure: PreludeMeasure;
   previous: PreludeMeasure | undefined;
   xRay: boolean;
 }) {
+  const t = useMusicStore((state) => translations[state.locale]);
   const notation = useMusicStore((state) => state.notation);
   const reducedMotion = useReducedMotion();
   const common = measure.notes.filter(({ midi }) => previous?.notes.some((note) => note.midi === midi));
@@ -27,8 +28,8 @@ export function PreludeScore({ measure, previous, xRay }: {
   return (
     <div className="prelude-visual">
       <svg viewBox="0 0 550 178" role="img" aria-label={xRay
-        ? `Accord plaqué ${measure.degree} · ${formatChordSymbol(measure.symbol, notation)} · ${measure.notes.map(({ midi }) => formatMidi(midi, notation)).join(", ")}`
-        : `Attaques de l’arpège de la mesure ${measure.number}`}>
+        ? `${t.blockChord} ${measure.degree} · ${formatChordSymbol(measure.symbol, notation)} · ${measure.notes.map(({ midi }) => formatMidi(midi, notation)).join(", ")}`
+        : t.arpeggioAttacks(measure.number)}>
         <g stroke="var(--key-line)" vectorEffect="non-scaling-stroke">
           {[0, 2, 4, 6, 8].map((step) => (
             <line key={step} x1={24} x2={staffEnd} y1={staffY(step)} y2={staffY(step)} vectorEffect="non-scaling-stroke" />
@@ -51,7 +52,7 @@ export function PreludeScore({ measure, previous, xRay }: {
                   <path d={`M 12 0 H ${209 - x} L ${247 - x} ${labelY - y} H ${273 - x}`}
                     fill="none" stroke={color} vectorEffect="non-scaling-stroke" />
                   <text x={285 - x} y={labelY - y} dominantBaseline="central" fill="var(--ink)" fontSize={17} className="font-mono">
-                    {formatMidi(midi, notation)} · {roleLabels[role]}{commonMidis.has(midi) ? " · fixe" : ""}
+                    {formatMidi(midi, notation)} · {t.roles[role]}{commonMidis.has(midi) ? ` · ${t.heldTone}` : ""}
                   </text>
                 </>
               )}
@@ -65,8 +66,8 @@ export function PreludeScore({ measure, previous, xRay }: {
       </svg>
       {xRay && (
         <p className="prelude-common">
-          {previous ? `Notes immobiles depuis la mesure ${previous.number} · ${common.map(({ midi }) => formatMidi(midi, notation)).join(", ") || "Aucune"}`
-            : "Mesure 1 · point de départ"}
+          {previous ? `${t.commonNotes(previous.number)} · ${common.map(({ midi }) => formatMidi(midi, notation)).join(", ") || t.noCommonTones}`
+            : t.startingMeasure}
         </p>
       )}
     </div>

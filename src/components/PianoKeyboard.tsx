@@ -3,17 +3,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { HarmonicRole, ChordNote } from "@/lib/musicTheory";
 import { formatMidi, formatPitch } from "@/lib/noteDisplay";
+import { translations } from "@/data/i18n";
 import { useMusicStore } from "@/store/useMusicStore";
 import { HARMONIC_COLORS } from "./harmonicColors";
 import { IntervalArcs } from "./IntervalArcs";
 import { BLACK_HEIGHT, KEY_TOP, KEYBOARD_WIDTH, keyByMidi, pianoKeys, WHITE_HEIGHT } from "./pianoGeometry";
 
-const ROLE_STYLE: Record<HarmonicRole, { fill: string; label: string; symbol: string }> = {
-  root: { fill: HARMONIC_COLORS.root, label: "fondamentale", symbol: "R" },
-  third: { fill: HARMONIC_COLORS.third, label: "tierce", symbol: "3" },
-  seventh: { fill: HARMONIC_COLORS.seventh, label: "septième", symbol: "7" },
-  fifth: { fill: HARMONIC_COLORS.fifth, label: "quinte", symbol: "5" },
-};
+const ROLE_SYMBOLS = { root: "R", third: "3", fifth: "5", seventh: "7" } as const satisfies Record<HarmonicRole, string>;
 
 type PianoKeyboardProps = {
   notes: readonly { midi: number; role?: ChordNote["role"] }[];
@@ -27,8 +23,9 @@ type PianoKeyboardProps = {
 };
 
 export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeventhSpan, targetMidis, onPlayNote, momentary }: PianoKeyboardProps) {
+  const t = useMusicStore((state) => translations[state.locale]);
   const notation = useMusicStore((state) => state.notation);
-  const selected = new Map(notes.map(({ midi, role }) => [midi, role && ROLE_STYLE[role]]));
+  const selected = new Map(notes.map(({ midi, role }) => [midi, role]));
   const held = new Set(heldNotes);
   const [landscape, setLandscape] = useState(false);
   const firstMidi = pianoKeys[0].midi;
@@ -78,12 +75,13 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
     const fontSize = isBlack ? 13 : 17;
     const reduceLabelWidth = name.length * fontSize * 0.62 > width - 3;
     const role = selected.get(midi);
+    const roleColor = role && HARMONIC_COLORS[role];
     const isSelected = selected.has(midi);
     const isHeld = held.has(midi);
     const edge = KEY_TOP + height;
     const base = isBlack ? "var(--ink)" : "var(--key-face)";
     const fill = isSelected
-      ? `color-mix(in srgb, ${role?.fill ?? "var(--key-line)"} ${isBlack ? 55 : 22}%, var(--key-face))`
+      ? `color-mix(in srgb, ${roleColor ?? "var(--key-line)"} ${isBlack ? 55 : 22}%, var(--key-face))`
       : isHeld ? "var(--hover)" : base;
     const ink = isBlack && !isSelected && !isHeld ? "var(--key-face)" : "var(--ink)";
 
@@ -92,7 +90,7 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
         key={midi}
         role="button"
         tabIndex={focusedMidi === midi ? 0 : -1}
-        aria-label={role ? `${name}, ${role.label}` : name}
+        aria-label={role ? `${name}, ${t.roles[role].toLowerCase()}` : name}
         aria-pressed={momentary ? undefined : isSelected}
         data-piano-midi={midi}
         data-note-held={isHeld || undefined}
@@ -141,12 +139,12 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
           height={height - 1.5}
           rx={isBlack ? 1 : 0}
           fill={fill}
-          stroke={role?.fill ?? (isBlack ? "var(--ink)" : "var(--key-line)")}
+          stroke={roleColor ?? (isBlack ? "var(--ink)" : "var(--key-line)")}
           strokeWidth={1}
           vectorEffect="non-scaling-stroke"
           className="piano-face group-hover:brightness-95 group-active:brightness-85"
         />
-        {isSelected && <rect x={x + 1} y={edge - 5} width={width - 2} height={4} fill={role?.fill ?? "var(--key-line)"} pointerEvents="none" />}
+        {isSelected && <rect x={x + 1} y={edge - 5} width={width - 2} height={4} fill={roleColor ?? "var(--key-line)"} pointerEvents="none" />}
         <rect
           x={x + 4}
           y={KEY_TOP + 4}
@@ -182,7 +180,7 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
             fill={ink}
             pointerEvents="none"
           >
-            {role.symbol}
+            {ROLE_SYMBOLS[role]}
           </text>
         )}
       </g>
@@ -196,11 +194,11 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
           viewBox={`-2 ${viewTop} ${KEYBOARD_WIDTH + 4} ${viewHeight}`}
           preserveAspectRatio={landscape ? "none" : undefined}
           role="group"
-          aria-label={`Clavier de ${formatMidi(firstMidi, notation)} à ${formatMidi(lastMidi, notation)}`}
+          aria-label={t.keyboardRange(formatMidi(firstMidi, notation), formatMidi(lastMidi, notation))}
           aria-describedby={keyboardHelp}
           className="piano-svg block size-full touch-manipulation select-none font-mono"
         >
-          <desc id={keyboardHelp}>Flèches gauche et droite pour parcourir les notes. Entrée ou Espace pour jouer.</desc>
+          <desc id={keyboardHelp}>{t.keyboardHelp}</desc>
           {pianoKeys.filter((key) => !key.isBlack).map(renderKey)}
           {pianoKeys.filter((key) => key.isBlack).map(renderKey)}
           <IntervalArcs notes={showArcs ? notes : []} showSeventhSpan={showSeventhSpan} />
@@ -226,7 +224,7 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
           </g>
         </svg>
       </div>
-      <div className="piano-octaves" role="group" aria-label="Cadrer le clavier par octave">
+      <div className="piano-octaves" role="group" aria-label={t.keyboardOctave}>
         {[3, 4].map((octave) => (
           <button key={octave} type="button" className="segment font-mono" onClick={() => showOctave(octave)}>
             {formatMidi(12 * (octave + 1), notation)} – {formatMidi(12 * (octave + 1) + 11, notation)}

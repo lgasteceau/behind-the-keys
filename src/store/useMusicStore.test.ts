@@ -1,0 +1,52 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useMusicStore } from "./useMusicStore";
+
+const preferencesKey = "behind-the-keys:preferences";
+
+describe("language and note naming preferences", () => {
+  beforeEach(() => {
+    const values = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+    });
+    useMusicStore.getState().loadPreferences();
+  });
+
+  afterEach(() => {
+    useMusicStore.setState(useMusicStore.getInitialState());
+    vi.unstubAllGlobals();
+  });
+
+  it("defaults to French and preserves the current lesson across language changes", () => {
+    const music = useMusicStore.getState();
+    expect(music).toMatchObject({ locale: "fr", notation: "doremi" });
+    music.selectLesson("3.2");
+    music.setLocale("en");
+    expect(useMusicStore.getState()).toMatchObject({ lessonId: "3.2", locale: "en", notation: "cde" });
+    music.setLocale("fr");
+    expect(useMusicStore.getState()).toMatchObject({ lessonId: "3.2", locale: "fr", notation: "doremi" });
+  });
+
+  it("restores manual notation overrides independently of language and volume", () => {
+    const music = useMusicStore.getState();
+    music.setLocale("en");
+    music.setNotation("doremi");
+    music.setMasterVolume(72);
+    music.setLocale("en");
+    useMusicStore.setState(useMusicStore.getInitialState());
+    music.loadPreferences();
+    expect(useMusicStore.getState()).toMatchObject({ locale: "en", notation: "doremi", masterVolume: 72 });
+
+    music.setLocale("fr");
+    music.setNotation("cde");
+    music.setLocale("en");
+    expect(useMusicStore.getState()).toMatchObject({ locale: "en", notation: "cde", masterVolume: 72 });
+  });
+
+  it("restores the existing English notation preference for French users", () => {
+    localStorage.setItem(preferencesKey, JSON.stringify({ notation: "english", masterVolume: 65 }));
+    useMusicStore.getState().loadPreferences();
+    expect(useMusicStore.getState()).toMatchObject({ locale: "fr", notation: "cde", masterVolume: 65 });
+  });
+});

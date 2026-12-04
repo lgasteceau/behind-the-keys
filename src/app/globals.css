@@ -643,6 +643,10 @@ body {
   }
 }
 
+.triad-quality {
+  text-transform: capitalize;
+}
+
 .mode-selector, .masthead-course {
   display: flex;
   align-items: center;
@@ -761,6 +765,29 @@ body {
   .live-action-short {
     display: inline;
   }
+}
+
+.masthead-preferences,
+.locale-selector {
+  display: flex;
+  flex: none;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.masthead-preferences {
+  gap: 0.25rem;
+}
+
+.locale-selector {
+  color: var(--muted);
+}
+
+.locale-selector .segment {
+  justify-content: center;
+  min-width: 2rem;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
 }
 
 .masthead-settings {
@@ -1078,11 +1105,7 @@ body {
   }
 }
 
-@media (max-width: 40rem) {
-  .lesson-masthead {
-    gap: 0 0.25rem;
-  }
-
+@media (max-width: 44rem) {
   .lesson-masthead .mode-selector {
     order: 1;
     flex-basis: 100%;
@@ -1091,6 +1114,12 @@ body {
 
   .mode-selector .segment {
     flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 40rem) {
+  .lesson-masthead {
+    gap: 0 0.25rem;
   }
 
   .lesson-masthead .lesson-midi-status:not(:empty) {
@@ -1207,12 +1236,6 @@ body {
   .lesson-shell:not([data-mode="home"]) .lesson-masthead {
     gap: 0 0.5rem;
     min-height: 0;
-  }
-
-  .lesson-shell:not([data-mode="home"]) .mode-selector {
-    flex-basis: auto;
-    order: 0;
-    border: 0;
   }
 
   .lesson-shell:not([data-mode="home"]) .lesson-midi-status:not(:empty) {
@@ -1419,5 +1442,13 @@ body {
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 40rem) {
   .footer-controls .segment svg, .footer-controls .action-divider {
     display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 35rem) {
+  .lesson-shell:not([data-mode="home"]) .mode-selector {
+    flex-basis: auto;
+    order: 0;
+    border: 0;
   }
 }
