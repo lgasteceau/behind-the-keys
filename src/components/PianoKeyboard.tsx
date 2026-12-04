@@ -25,8 +25,10 @@ type PianoKeyboardProps = {
 export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeventhSpan, targetMidis, onPlayNote, momentary }: PianoKeyboardProps) {
   const t = useMusicStore((state) => translations[state.locale]);
   const notation = useMusicStore((state) => state.notation);
+  const soundingMidis = useMusicStore((state) => state.soundingMidis);
   const selected = new Map(notes.map(({ midi, role }) => [midi, role]));
   const held = new Set(heldNotes);
+  const sounding = new Set(soundingMidis);
   const [landscape, setLandscape] = useState(false);
   const firstMidi = pianoKeys[0].midi;
   const lastMidi = pianoKeys[pianoKeys.length - 1].midi;
@@ -68,6 +70,19 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
     };
   }, []);
 
+  useEffect(() => {
+    const frame = viewport.current;
+    if (!frame || frame.scrollWidth <= frame.clientWidth || soundingMidis.length !== 1) return;
+    const key = keyByMidi.get(soundingMidis[0]);
+    if (!key) return;
+    const scale = frame.scrollWidth / (KEYBOARD_WIDTH + 4);
+    const left = (key.x + 2) * scale;
+    const right = left + key.width * scale;
+    if (left < frame.scrollLeft || right > frame.scrollLeft + frame.clientWidth) {
+      frame.scrollLeft = key.midi < 60 ? 0 : frame.scrollWidth - frame.clientWidth;
+    }
+  }, [soundingMidis]);
+
   function renderKey(key: (typeof pianoKeys)[number]) {
     const { midi, x, center, width, isBlack } = key;
     const height = isBlack ? BLACK_HEIGHT : WHITE_HEIGHT;
@@ -78,12 +93,13 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
     const roleColor = role && HARMONIC_COLORS[role];
     const isSelected = selected.has(midi);
     const isHeld = held.has(midi);
+    const isSounding = sounding.has(midi);
     const edge = KEY_TOP + height;
     const base = isBlack ? "var(--ink)" : "var(--key-face)";
     const fill = isSelected
       ? `color-mix(in srgb, ${roleColor ?? "var(--key-line)"} ${isBlack ? 55 : 22}%, var(--key-face))`
       : isHeld ? "var(--hover)" : base;
-    const ink = isBlack && !isSelected && !isHeld ? "var(--key-face)" : "var(--ink)";
+    const ink = isSounding || (isBlack && !isSelected && !isHeld) ? "var(--key-face)" : "var(--ink)";
 
     return (
       <g
@@ -94,6 +110,7 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
         aria-pressed={momentary ? undefined : isSelected}
         data-piano-midi={midi}
         data-note-held={isHeld || undefined}
+        data-note-sounding={isSounding || undefined}
         className="piano-key group cursor-pointer"
         onFocus={() => setFocusedMidi(midi)}
         onClick={(event) => {
@@ -144,6 +161,17 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
           vectorEffect="non-scaling-stroke"
           className="piano-face group-hover:brightness-95 group-active:brightness-85"
         />
+        {isSounding && (
+          <rect
+            x={x + 0.75}
+            y={KEY_TOP + 0.75}
+            width={width - 1.5}
+            height={height - 1.5}
+            rx={isBlack ? 1 : 0}
+            fill="var(--key-sounding)"
+            pointerEvents="none"
+          />
+        )}
         {isSelected && <rect x={x + 1} y={edge - 5} width={width - 2} height={4} fill={roleColor ?? "var(--key-line)"} pointerEvents="none" />}
         <rect
           x={x + 4}
@@ -159,12 +187,12 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
         />
         <text
           x={center}
-          y={edge - 16}
+          y={edge - (isSounding ? 14 : 16)}
           textAnchor="middle"
           fontSize={fontSize}
           textLength={reduceLabelWidth ? width - 3 : undefined}
           lengthAdjust={reduceLabelWidth ? "spacingAndGlyphs" : undefined}
-          fontWeight={isSelected ? 600 : 400}
+          fontWeight={isSelected || isSounding ? 600 : 400}
           fill={ink}
           pointerEvents="none"
         >
@@ -173,7 +201,7 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
         {role && (
           <text
             x={center}
-            y={edge - 40}
+            y={edge - (isSounding ? 38 : 40)}
             textAnchor="middle"
             fontSize={15}
             fontWeight={600}

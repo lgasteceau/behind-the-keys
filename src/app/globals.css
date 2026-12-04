@@ -9,6 +9,7 @@
   --paper: #f3f0e9;
   --canvas: #f8f6f0;
   --key-face: #fffdf9;
+  --key-sounding: #18181b;
   --ink: #1f1d1a;
   --muted: #625d52;
   --line: #d5cfc2;
@@ -446,6 +447,7 @@ body {
 }
 
 .piano-key[data-note-held] .piano-key-outline,
+.piano-key[data-note-sounding] .piano-key-outline,
 .piano-key:focus-visible .piano-key-outline {
   opacity: 1;
 }

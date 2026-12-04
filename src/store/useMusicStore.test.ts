@@ -75,3 +75,23 @@ describe("music preferences", () => {
     expect(useMusicStore.getState()).toMatchObject({ locale: "fr", notation: "cde", masterVolume: 65 });
   });
 });
+
+describe("notes en cours d’écoute", () => {
+  afterEach(() => useMusicStore.setState(useMusicStore.getInitialState()));
+
+  it("maintient une liste distincte de la sélection, sans doublons", () => {
+    const music = useMusicStore.getState();
+    music.selectNotes([48, 52]);
+    music.setSoundingMidis([48, 48]);
+    music.addSoundingMidi(55);
+    music.addSoundingMidi(55);
+    music.removeSoundingMidi(48);
+
+    expect(useMusicStore.getState()).toMatchObject({
+      activeMidis: [48, 52],
+      soundingMidis: [55],
+    });
+    music.resetNotes();
+    expect(useMusicStore.getState().soundingMidis).toEqual([]);
+  });
+});

@@ -89,6 +89,10 @@ type MusicState = MusicPreferences & {
   lessonId: LessonId;
   completed: readonly LessonId[];
   activeMidis: readonly number[];
+  soundingMidis: number[];
+  setSoundingMidis: (midis: readonly number[]) => void;
+  addSoundingMidi: (midi: number) => void;
+  removeSoundingMidi: (midi: number) => void;
   quality: TriadQuality;
   inversion: Inversion;
   comparison: "source" | "target";
@@ -164,6 +168,17 @@ function applyNotes(state: MusicState, midis: readonly number[]): Partial<MusicS
 export const useMusicStore = create<MusicState>((set, get) => ({
   ...startLesson(FIRST_LESSON.id),
   completed: [],
+  soundingMidis: [],
+  setSoundingMidis: (midis) => set((state) => {
+    const soundingMidis = [...new Set(midis)];
+    return sameNotes(state.soundingMidis, soundingMidis) ? state : { soundingMidis };
+  }),
+  addSoundingMidi: (midi) => set((state) => state.soundingMidis.includes(midi)
+    ? state
+    : { soundingMidis: [...state.soundingMidis, midi] }),
+  removeSoundingMidi: (midi) => set((state) => state.soundingMidis.includes(midi)
+    ? { soundingMidis: state.soundingMidis.filter((note) => note !== midi) }
+    : state),
   ...DEFAULT_PREFERENCES,
   loadPreferences: () => set(readPreferences()),
   setLocale: (locale) => {
@@ -187,11 +202,11 @@ export const useMusicStore = create<MusicState>((set, get) => ({
   },
   loadProgress: () => set((state) => ({ completed: [...new Set([...readProgress(), ...state.completed])] })),
   selectLesson: (id) => {
-    if (get().lessonId !== id) set(startLesson(id));
+    if (get().lessonId !== id) set({ ...startLesson(id), soundingMidis: [] });
   },
   resetNotes: () => {
     const { lessonId, view, xRay } = get();
-    const initial = startLesson(lessonId);
+    const initial = { ...startLesson(lessonId), soundingMidis: [] };
     set(lessonId === "3.2" ? initial : { ...initial, view, xRay });
   },
   selectDegree: (degree, explore) => set((state) => {

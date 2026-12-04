@@ -1,6 +1,7 @@
 import { translations } from "@/data/i18n";
 import { AudioLines, Bookmark, Eraser } from "lucide-react";
 import { useMemo } from "react";
+import { stopAudioPlayback } from "@/lib/audioEngine";
 import { identifyChord, inferProgressionDegrees, type IdentifiedChord } from "@/lib/musicTheory";
 import { formatChordSymbol, formatPitchClass, formatMidi } from "@/lib/noteDisplay";
 import { useMusicStore } from "@/store/useMusicStore";
@@ -19,6 +20,7 @@ export function LiveAnalyzer({ heldNotes, audioFailed, onPlayNote, onPlayChord }
 }) {
   const t = useMusicStore((state) => translations[state.locale]);
   const notation = useMusicStore((state) => state.notation);
+  const hasSoundingNotes = useMusicStore((state) => state.soundingMidis.length > 0);
   const live = useLiveAnalyzerStore();
   const { key, degrees } = useMemo(() => inferProgressionDegrees(live.history), [live.history]);
   const visibleDegrees = degrees.slice(-4);
@@ -34,7 +36,17 @@ export function LiveAnalyzer({ heldNotes, audioFailed, onPlayNote, onPlayChord }
   return (
     <>
       <section aria-label={t.harmonyLab} className="lesson-lab">
-        <LabToolbar view={live.view} setView={live.setView} xRay={live.xRay} canXRay={chord !== null} toggleXRay={live.toggleXRay} />
+        <LabToolbar
+          view={live.view}
+          setView={(view) => {
+            if (view === live.view) return;
+            stopAudioPlayback();
+            live.setView(view);
+          }}
+          xRay={live.xRay}
+          canXRay={chord !== null}
+          toggleXRay={live.toggleXRay}
+        />
         <div className="lab-stage live-stage">
           <div className="lab-readout live-readout" role="status">
             <h2 className="lab-chord">{currentLabel}</h2>
@@ -85,7 +97,10 @@ export function LiveAnalyzer({ heldNotes, audioFailed, onPlayNote, onPlayChord }
                 <p className="control-status">{t.emptyProgression}</p>
               )}
             </div>
-            <button type="button" className="segment live-clear-history" disabled={!live.history.length} onClick={live.clearHistory}>
+            <button type="button" className="segment live-clear-history" disabled={!live.history.length} onClick={() => {
+              stopAudioPlayback();
+              live.clearHistory();
+            }}>
               {t.clearProgression}
             </button>
           </div>
@@ -105,7 +120,10 @@ export function LiveAnalyzer({ heldNotes, audioFailed, onPlayNote, onPlayChord }
             <AudioLines aria-hidden size={15} />
             {t.playChord}
           </button>
-          <button type="button" className="segment" disabled={!live.pointerMidis.length} onClick={live.clearNotes}>
+          <button type="button" className="segment" disabled={!live.pointerMidis.length && !hasSoundingNotes} onClick={() => {
+            stopAudioPlayback();
+            live.clearNotes();
+          }}>
             <Eraser aria-hidden size={15} /> {t.clear}
           </button>
         </div>

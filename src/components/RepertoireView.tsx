@@ -1,7 +1,7 @@
 import { AudioLines, ListMusic } from "lucide-react";
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useState, type Ref } from "react";
 import { translations } from "@/data/i18n";
-import { playArpeggio, playChord, playNote } from "@/lib/audioEngine";
+import { playArpeggio, playChord, playNote, stopAudioPlayback } from "@/lib/audioEngine";
 import { buildChord, CHORDS, INTERVALS, SCALES, transposeMidi, type ChordQuality, type HarmonicRole, type Inversion } from "@/lib/musicTheory";
 import { formatMidi, type NoteNotation } from "@/lib/noteDisplay";
 import { useMusicStore } from "@/store/useMusicStore";
@@ -55,10 +55,7 @@ export function RepertoireView({ titleRef, heldNotes, audioFailed, onAudio }: {
   const [root, setRoot] = useState(0);
   const [entry, setEntry] = useState<Entry>(intervals[0]);
   const [inversion, setInversion] = useState<ChordInversion>(0);
-  const playback = useRef<AbortController | null>(null);
   const notes = getNotes(root, entry, inversion);
-
-  useEffect(() => () => playback.current?.abort(), []);
 
   const labels = {
     intervals: t.repertoireIntervals,
@@ -67,18 +64,16 @@ export function RepertoireView({ titleRef, heldNotes, audioFailed, onAudio }: {
   };
 
   function listen(notesToPlay: typeof notes, together: boolean) {
-    playback.current?.abort();
-    const run = new AbortController();
-    playback.current = run;
+    stopAudioPlayback();
     const midis = notesToPlay.map(({ midi }) => midi);
-    onAudio((together ? playChord : playArpeggio)(midis, run.signal));
+    onAudio((together ? playChord : playArpeggio)(midis));
   }
 
   function selectEntry(nextEntry: Entry, audition: boolean) {
     setEntry(nextEntry);
     setInversion(0);
     if (audition) listen(getNotes(root, nextEntry, 0), nextEntry.category === "chords");
-    else playback.current?.abort();
+    else stopAudioPlayback();
   }
 
   function renderCards(entries: readonly Entry[]) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { ControlBar, type LessonControls } from "@/components/ControlBar";
 import { CourseHome } from "@/components/CourseHome";
 import { HARMONIC_COLORS } from "@/components/harmonicColors";
@@ -15,7 +16,7 @@ import { Score } from "@/components/Score";
 import { VoiceLeading } from "@/components/VoiceLeading";
 import { CLOSE_F_INVERSION, DO_4, FA_3, accompaniment, cadenceDegrees, cadenceOrder, improvisationGoal, improvisationMidis, jazzChords, jazzOrder, lessons, preludeMeasures, primaryDegrees, seventhExamples, type LessonId } from "@/data/curriculum";
 import { translations } from "@/data/i18n";
-import { initializeAudio, playAccompaniment, playArpeggio, playChord, playChordSequence, playNote, playPreludeArpeggio, setBpm, setMasterVolume } from "@/lib/audioEngine";
+import { initializeAudio, playAccompaniment, playArpeggio, playChord, playChordSequence, playNote, playPreludeArpeggio, setBpm, setMasterVolume, stopAudioPlayback } from "@/lib/audioEngine";
 import { buildTriad, linkChordVoices, linkTriadVoices } from "@/lib/musicTheory";
 import { formatChordSymbol, formatNoteText, formatMidi } from "@/lib/noteDisplay";
 import { useComputerKeyboard } from "@/lib/useComputerKeyboard";
@@ -33,7 +34,7 @@ const ROLES = [
 ] as const;
 
 export default function Page() {
-  const music = useMusicStore();
+  const music = useMusicStore(useShallow(({ soundingMidis: _soundingMidis, ...music }) => music));
   const t = translations[music.locale];
   const [mode, setMode] = useState<AppMode>("home");
   const [audioFailed, setAudioFailed] = useState(false);
@@ -87,6 +88,7 @@ export default function Page() {
     return () => {
       unsubscribe();
       playback.current?.abort();
+      stopAudioPlayback();
     };
   }, []);
 
@@ -102,7 +104,7 @@ export default function Page() {
 
   function selectMode(nextMode: AppMode) {
     if (nextMode === mode) return;
-    if (mode === "course") stopPlayback();
+    stopPlayback();
     if (mode === "live") useLiveAnalyzerStore.getState().clearNotes();
     setMode(nextMode);
   }
@@ -116,6 +118,7 @@ export default function Page() {
 
   function stopPlayback() {
     playback.current?.abort();
+    stopAudioPlayback();
     playback.current = null;
     setCadencePlaying(false);
     setLoopRunning(false);
@@ -256,7 +259,9 @@ export default function Page() {
       music.setPreludeXRay(false);
       const run = new AbortController();
       playback.current = run;
-      handleAudio(playPreludeArpeggio(measure.attacks.map(({ midi }) => midi), run.signal));
+      handleAudio(playPreludeArpeggio(measure.attacks.map(({ midi }) => midi), run.signal).finally(() => {
+        if (playback.current === run) playback.current = null;
+      }));
     },
     onXRay: () => {
       stopPlayback();
@@ -346,7 +351,11 @@ export default function Page() {
             {isChordLesson && (
               <LabToolbar
                 view={music.view}
-                setView={music.setView}
+                setView={(view) => {
+                  if (view === music.view) return;
+                  stopPlayback();
+                  music.setView(view);
+                }}
                 xRay={music.xRay}
                 canXRay={chordSelected}
                 toggleXRay={music.toggleXRay}
@@ -438,7 +447,10 @@ export default function Page() {
           <ControlBar
             controls={controls}
             hasNotes={music.activeMidis.length > 0}
-            onPlayChord={() => handleAudio(playChord(music.activeMidis))}
+            onPlayChord={() => {
+              stopPlayback();
+              handleAudio(playChord(music.activeMidis));
+            }}
             onPlayArpeggio={() => listenToNotes(music.activeMidis)}
             audioFailed={audioFailed}
           />
