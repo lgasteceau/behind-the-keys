@@ -8,7 +8,7 @@ const midiByCode = new Map<string, number>(computerKeyboard.map(({ code, midi })
 function usesKeyboardControls(target: EventTarget | undefined) {
   return target instanceof Element && (
     (target instanceof HTMLElement && target.isContentEditable) ||
-    target.closest('input, textarea, select, [role="textbox"], [role="searchbox"], [role="combobox"], #settings-panel') !== null
+    target.closest('input, textarea, select, [role="textbox"], [role="searchbox"], [role="combobox"], dialog[open]') !== null
   );
 }
 

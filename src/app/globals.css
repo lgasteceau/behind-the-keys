@@ -30,6 +30,11 @@ body {
   background: var(--ink);
 }
 
+:is(button, a[href], summary, input, [tabindex]:not(.piano-key)):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .lesson-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -432,6 +437,23 @@ body {
   transition: fill 200ms var(--ease-out);
 }
 
+.piano-key {
+  outline: none;
+}
+
+.piano-key-outline {
+  opacity: 0;
+}
+
+.piano-key[data-note-held] .piano-key-outline,
+.piano-key:focus-visible .piano-key-outline {
+  opacity: 1;
+}
+
+.piano-key:focus-visible .piano-key-outline {
+  stroke-width: 3;
+}
+
 .voice-movements {
   grid-row: 3;
   border-inline: 1px solid var(--line);
@@ -803,6 +825,11 @@ body {
   cursor: pointer;
 }
 
+.settings-option:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .settings-option:hover,
 .settings-option:has(input:checked) {
   border-color: var(--key-line);
@@ -929,6 +956,17 @@ body {
 .home-start.segment:focus-visible {
   outline-color: var(--key-face);
   outline-offset: -4px;
+}
+
+.not-found-shell {
+  height: auto;
+  min-height: 100dvh;
+  grid-template-rows: auto 1fr;
+}
+
+.not-found-board {
+  align-self: center;
+  margin-block: 1rem;
 }
 
 .home-program {

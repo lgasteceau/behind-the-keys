@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { HarmonicRole, ChordNote } from "@/lib/musicTheory";
 import { formatMidi, formatPitch } from "@/lib/noteDisplay";
 import { useMusicStore } from "@/store/useMusicStore";
@@ -31,6 +31,10 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
   const selected = new Map(notes.map(({ midi, role }) => [midi, role && ROLE_STYLE[role]]));
   const held = new Set(heldNotes);
   const [landscape, setLandscape] = useState(false);
+  const firstMidi = pianoKeys[0].midi;
+  const lastMidi = pianoKeys[pianoKeys.length - 1].midi;
+  const [focusedMidi, setFocusedMidi] = useState(firstMidi);
+  const keyboardHelp = useId();
   const viewTop = showSeventhSpan ? 4 : 26;
   const viewHeight = KEY_TOP + WHITE_HEIGHT + (landscape ? 2 - viewTop : showSeventhSpan ? 34 : 12);
 
@@ -87,11 +91,13 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
       <g
         key={midi}
         role="button"
-        tabIndex={0}
+        tabIndex={focusedMidi === midi ? 0 : -1}
         aria-label={role ? `${name}, ${role.label}` : name}
-        aria-pressed={isSelected}
+        aria-pressed={momentary ? undefined : isSelected}
+        data-piano-midi={midi}
         data-note-held={isHeld || undefined}
-        className="group cursor-pointer outline-none"
+        className="piano-key group cursor-pointer"
+        onFocus={() => setFocusedMidi(midi)}
         onClick={(event) => {
           if (event.detail === 0 || (!momentary && !landscape)) onPlayNote(midi);
         }}
@@ -108,9 +114,21 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
         onLostPointerCapture={momentary && (() => momentary.release(midi))}
         onBlur={momentary && (() => momentary.release(midi))}
         onKeyDown={(event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            if (!event.repeat) (momentary?.press ?? onPlayNote)(midi);
+            return;
+          }
+
+          const destinations: Record<string, number> = {
+            ArrowLeft: Math.max(midi - 1, firstMidi),
+            ArrowRight: Math.min(midi + 1, lastMidi),
+            Home: firstMidi,
+            End: lastMidi,
+          };
+          if (!Object.hasOwn(destinations, event.key)) return;
           event.preventDefault();
-          if (!event.repeat) (momentary?.press ?? onPlayNote)(midi);
+          viewport.current?.querySelector<SVGGElement>(`[data-piano-midi="${destinations[event.key]}"]`)?.focus();
         }}
         onKeyUp={momentary && ((event) => {
           if (event.key === "Enter" || event.key === " ") momentary.release(midi);
@@ -139,7 +157,7 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
           stroke={ink}
           strokeWidth={2}
           pointerEvents="none"
-          className={isHeld ? "opacity-100" : "opacity-0 group-focus-visible:opacity-100"}
+          className="piano-key-outline"
         />
         <text
           x={center}
@@ -178,9 +196,11 @@ export function PianoKeyboard({ notes, heldNotes, showArcs, spellBFlat, showSeve
           viewBox={`-2 ${viewTop} ${KEYBOARD_WIDTH + 4} ${viewHeight}`}
           preserveAspectRatio={landscape ? "none" : undefined}
           role="group"
-          aria-label={`Clavier de ${formatMidi(48, notation)} à ${formatMidi(71, notation)}`}
+          aria-label={`Clavier de ${formatMidi(firstMidi, notation)} à ${formatMidi(lastMidi, notation)}`}
+          aria-describedby={keyboardHelp}
           className="piano-svg block size-full touch-manipulation select-none font-mono"
         >
+          <desc id={keyboardHelp}>Flèches gauche et droite pour parcourir les notes. Entrée ou Espace pour jouer.</desc>
           {pianoKeys.filter((key) => !key.isBlack).map(renderKey)}
           {pianoKeys.filter((key) => key.isBlack).map(renderKey)}
           <IntervalArcs notes={showArcs ? notes : []} showSeventhSpan={showSeventhSpan} />

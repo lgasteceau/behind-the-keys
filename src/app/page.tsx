@@ -196,7 +196,7 @@ export default function Page() {
       (degree) => cadenceDegrees[degree].notes.map(({ midi }) => midi),
       (degree) => music.selectDegree(degree, false),
     ),
-    cadenceLabel: cadencePlaying ? "Arrêter la cadence" : "Cadence I–IV–V–I",
+    cadenceLabel: "Cadence I–IV–V–I",
     cadencePlaying,
   } : isJazzLesson ? {
     degrees: jazzOrder.map((degree) => ({
@@ -213,7 +213,7 @@ export default function Page() {
       (degree) => jazzChords[degree].notes.map(({ midi }) => midi),
       (degree) => music.selectJazzChord(degree, false),
     ),
-    cadenceLabel: cadencePlaying ? "Arrêter la cadence" : "Enchaîner II–V–I",
+    cadenceLabel: "Cadence II–V–I",
     cadencePlaying,
   } : isSeventhLesson ? {
     chords: seventhExamples.map((option) => ({

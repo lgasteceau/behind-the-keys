@@ -40,3 +40,4 @@
 - Next.js génère le manifeste et les trois tailles d’icône à partir du même dessin. Le composant `ServiceWorker` enregistre `public/sw.js` au montage en production.
 - Le service worker privilégie le réseau pour la navigation et conserve la dernière page d’accueil dont les fichiers JavaScript, CSS et polices préchargées sont en cache. Les leçons et l’analyse partagent cette page.
 - `public/piano-samples.json` fournit la liste des échantillons au moteur audio et au service worker. Le premier chargement en ligne prépare le cache audio pour les sessions hors ligne.
+- Les fichiers de métadonnées de `src/app/` génèrent aussi le favicon 32 × 32 et la carte Open Graph utilisée pour les aperçus de partage.

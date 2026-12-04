@@ -5,10 +5,10 @@
 * **Concept :** Une application web éducative et interactive dédiée à la compréhension de l'harmonie musicale, des intervalles et de l'improvisation au piano.
 * **Références d'inspiration (DA & UX) :**
   * *How It's Wired* : `https://how-its-wired.vercel.app` (structure en chapitres/leçons, barre d'actions en bas d'écran, esthétique maquette technique).
-  * *Electronics 101* : `https://vercel.app` (basculement entre vue schématique et vue réelle, retour visuel immédiat lors d'une interaction).
+  * *Electronics 101* : `https://electronics-101-six.vercel.app` (basculement entre vue schématique et vue réelle, retour visuel immédiat lors d'une interaction).
   * *Well-Structured Queries* : `https://well-structured-queries.vercel.app` (clarté typographique et mise en valeur en temps réel des éléments actifs).
-  * *Algo Lab* : `https://vercel.app` (découpage pédagogique étape par étape).
-  * *System Design* : `https://vercel.app` (diagrammes animés minimalistes).
+  * *Algo Lab* : `https://byte-sized-algorithms.vercel.app` (découpage pédagogique étape par étape).
+  * *System Design* : `https://designed-to-scale.vercel.app` (diagrammes animés minimalistes).
   * *(Note pour l'agent : Si un dossier `/docs/inspiration/` contenant des captures d'écran est présent dans le dépôt, s'inspirer directement de leur mise en page, de leurs marges et de leur sobriété).*
 * **Cible Utilisateur :** Pianistes ayant déjà une pratique instrumentale (notamment classique, sachant lire une partition et jouer) mais n'ayant jamais étudié la théorie musicale, l'harmonie ou l'improvisation.
 * **Promesse Pédagogique :** *"Voir la matrice derrière la partition"* — passer de la lecture note à note à la compréhension des blocs harmoniques, des tensions/résolutions et du jeu à l'oreille.
@@ -74,33 +74,42 @@ src/
 
 ---
 
-## 6. PROGRAMME PÉDAGOGIQUE (CURRICULUM INITIAL À IMPLÉMENTER)
+## 6. PROGRAMME PÉDAGOGIQUE ACTUEL
 
-### Chapitre 1 : La physique du son & Les intervalles
-* **1.1 La corde qui vibre (Harmoniques) :** Visualisation d'une corde vibrante montrant qu'une seule note contient naturellement l'octave, la quinte et la tierce.
-* **1.2 Tension et détente :** Comparaison interactive entre une seconde mineure (frottement/tension) et une quinte juste (stabilité).
+Le cours compte quatre chapitres et dix leçons. Consulter [le curriculum](src/data/curriculum.ts) pour modifier les exemples, les explications ou les défis.
 
-### Chapitre 2 : L'anatomie des accords (Lire par blocs)
-* **2.1 La recette 4 + 3 (Majeur vs Mineur) :** Construction visuelle d'une triade. Bouton bascule entre Majeur (`+4` puis `+3` demi-tons) et Mineur (`+3` puis `+4` demi-tons).
-* **2.2 L'économie de mouvement (Renversements) :** Visualiser comment passer de `Do Majeur` à `Fa Majeur` sans déplacer toute la main, en gardant les notes communes et en déplaçant les autres au plus près.
+### Chapitre 1 — Les briques du son
 
-### Chapitre 3 : Le moteur de la musique (Cadences & Magnétisme)
-* **3.1 Les 3 piliers (`I - IV - V`) :** Jouer et visualiser les 3 accords fondamentaux qui composent 80% des morceaux.
-* **3.2 L'aimant du degré V (Tension & Résolution) :** Mettre en évidence le triton dans l'accord de `V7` (ex: `Si` et `Fa` dans `G7`) et montrer visuellement son attraction magnétique vers `Do` et `Mi` (`C`).
-* **3.3 Le Prélude en Do majeur de Bach décodé :** Afficher les notes arpégées de Bach, puis activer le bouton `Rayons X` pour aplatir les arpèges en simples accords plaqués colorés.
+* **1.1 Le demi-ton et le ton** mesure les écarts entre touches voisines.
+* **1.2 La gamme majeure** construit une gamme à partir de sa formule en demi-tons.
+* **1.3 Les intervalles fondamentaux** compare les deux tierces et la quinte juste.
 
-### Chapitre 4 : Couleurs & Improvisation
-* **4.1 La 7ème et la 9ème :** Ajouter une note au-dessus d'une triade classique pour basculer dans une couleur impressionniste (Satie/Debussy) ou jazz.
-* **4.2 La cadence II - V - I :** Visualiser le *voice leading* minimaliste de la progression reine du jazz.
-* **4.3 Premiers pas en improvisation :** Boucler une grille de 4 accords à la main gauche et éclairer uniquement les notes de la gamme pentatonique / notes cibles à la main droite.
+### Chapitre 2 — L’anatomie des accords
+
+* **2.1 La recette 4 + 3** transforme une triade majeure en triade mineure en abaissant sa tierce.
+* **2.2 L’économie de mouvement** compare Do majeur et les renversements de Fa majeur.
+
+### Chapitre 3 — Le moteur de la musique
+
+* **3.1 Les 3 piliers** fait entendre les degrés I, IV et V et la résolution V → I.
+* **3.2 Le Prélude en Do majeur de Bach décodé** rassemble en accords, avec Rayons X, les arpèges des quatre premières mesures.
+
+### Chapitre 4 — Couleurs & Improvisation
+
+* **4.1 La couleur des septièmes** compare Do maj7 et Do 7.
+* **4.2 La cadence II – V – I** suit les notes communes dans Dm7 → G7 → Cmaj7.
+* **4.3 Premier terrain d’improvisation** combine la pentatonique majeure de Do et une boucle de quatre accords.
+
+L’**Analyse en direct** est un mode libre. Elle reconnaît les intervalles et les accords joués, permet d’enregistrer une progression et estime sa tonalité.
 
 ---
 
-## 7. CONSIGNES DE DÉVELOPPEMENT POUR L'AGENT (MVP ÉTAPE 1)
-1. **Commencer par un MVP fonctionnel et jouable :** Avant de coder toutes les leçons, implémenter le moteur complet sur la **Leçon 2.1 (La recette 4 + 3)** et la **Leçon 2.2 (Renversements)**.
-2. **Qualité du SVG :** Le clavier SVG doit être parfaitement proportionné (les touches noires ne sont pas centrées naïvement entre les blanches, elles respectent le décalage réel d'un piano autour des groupes de 2 et 3). Chaque touche doit être cliquable à la souris et au tactile.
-3. **Gestion Audio Web :** Toujours déclencher `await Tone.start()` sur la première interaction utilisateur pour respecter les politiques autoplay des navigateurs.
-4. **Code modulaire et typé :** Toute la logique musicale dans `musicTheory.ts` doit être pure et indépendante de l'interface React (utiliser les numéros MIDI `48` = `C3` à `71` = `B4` pour les calculs mathématiques d'intervalles, puis convertir en noms de notes pour l'affichage).
+## 7. CONSIGNES DE DÉVELOPPEMENT
+
+1. **Cours et Analyse en direct.** Réutiliser le clavier, la portée, les commandes et le moteur audio. Vérifier les deux modes après chaque changement d’un composant partagé.
+2. **Clavier SVG.** Conserver Do3–Si4 (MIDI 48–71) et le décalage des touches noires dans les groupes de deux et trois. Garder les touches jouables à la souris, au tactile et au clavier, et vérifier le suivi des notes Web MIDI.
+3. **Audio et logique musicale.** Démarrer Tone.js au premier geste avec `await Tone.start()`. Garder les calculs de `musicTheory.ts` purs et indépendants de React. Convertir les numéros MIDI en noms de notes à l’affichage.
+4. **PWA.** Préserver l’installation en mode autonome et la mise en cache de l’application et du Salamander Grand Piano. Pour une modification du manifeste, du cache ou des échantillons, suivre [l’architecture PWA](docs/agents/architecture.md#installation-et-fonctionnement-hors-ligne), puis vérifier le démarrage hors ligne après un premier chargement en ligne sur un build de production.
 
 ---
 

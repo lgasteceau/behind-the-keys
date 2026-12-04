@@ -54,9 +54,15 @@ export function ControlBar({ controls, hasNotes, onPlayChord, onPlayArpeggio, au
     <footer className="lesson-footer">
       <div className="footer-controls">
         {"onLoop" in controls ? (
-          <button type="button" className="segment" aria-pressed={controls.loopRunning} onClick={controls.onLoop}>
+          <button
+            type="button"
+            className="segment"
+            aria-pressed={controls.loopRunning}
+            title={controls.loopLoading ? "Annuler le chargement" : controls.loopRunning ? "Arrêter la boucle" : "Lancer la boucle"}
+            onClick={controls.onLoop}
+          >
             {controls.loopRunning ? <Square aria-hidden size={15} /> : <Repeat2 aria-hidden size={15} />}
-            {controls.loopLoading ? "Annuler le chargement" : controls.loopRunning ? "Arrêter la boucle" : "Lancer la boucle"}
+            Boucle d’accompagnement
           </button>
         ) : "degrees" in controls ? (
           <Selections label={formatFrenchLabel("Degrés de Do majeur", notation)} options={controls.degrees} />
@@ -98,8 +104,9 @@ export function ControlBar({ controls, hasNotes, onPlayChord, onPlayArpeggio, au
         )}
         {!("onLoop" in controls) && <span className="action-divider" aria-hidden>·</span>}
         {"onCadence" in controls ? (
-          <button type="button" className="segment" aria-pressed={controls.cadencePlaying} onClick={controls.onCadence}>
-            <AudioLines aria-hidden size={15} /> {controls.cadenceLabel}
+          <button type="button" className="segment" aria-pressed={controls.cadencePlaying} title={controls.cadencePlaying ? "Arrêter la cadence" : "Écouter la cadence"} onClick={controls.onCadence}>
+            {controls.cadencePlaying ? <Square aria-hidden size={15} /> : <AudioLines aria-hidden size={15} />}
+            {controls.cadenceLabel}
           </button>
         ) : "onPreludeArpeggio" in controls ? (
           <div className="control-group" role="group" aria-label="Écouter et analyser la mesure">

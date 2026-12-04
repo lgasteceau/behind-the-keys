@@ -1,6 +1,7 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { PreludeMeasure } from "@/data/curriculum";
 import { formatChordSymbol, formatMidi } from "@/lib/noteDisplay";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useMusicStore } from "@/store/useMusicStore";
 import { HARMONIC_COLORS } from "./harmonicColors";
 

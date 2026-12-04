@@ -1,7 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { semitonesBetween, type HarmonicRole } from "@/lib/musicTheory";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { HARMONIC_COLORS } from "./harmonicColors";
 import { KEY_TOP, keyByMidi } from "./pianoGeometry";
 
@@ -39,9 +40,9 @@ export function IntervalArcs({ notes, showSeventhSpan }: {
           return (
             <motion.g
               key={`${fromNote.role ?? fromNote.midi}-${toNote.role ?? toNote.midi}`}
-              initial={{ opacity: 0 }}
+              initial={reducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0 }}
               transition={transition}
             >
               <motion.path

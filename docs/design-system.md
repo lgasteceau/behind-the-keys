@@ -37,3 +37,7 @@ La vue Partition utilise une portée monochrome. Rayons X relie ses notes aux r�
 En paysage jusqu’à 500 px de hauteur, le laboratoire affiche les deux octaves sur toute la largeur de la planche. Le clavier et les arcs partagent la hauteur disponible entre l’en-tête compact et la barre d’actions de 45 px. Le bouton « Consigne » déplie l’explication et le défi au-dessus de la planche.
 
 L’accueil réutilise la planche quadrillée et le filet de 1 px pour introduire le cours. Le plan reprend les titres, les numéros et les coches du sommaire.
+
+La page 404 reprend cette planche et propose un lien direct vers l’accueil. La carte de partage utilise la grille du laboratoire et les trois couleurs de la triade de Do majeur. Le favicon 32 × 32 reprend le motif du clavier avec des traits plus épais.
+
+Au clavier, Tab entre dans le piano et les flèches gauche et droite parcourent les notes dans l’ordre chromatique. Échap ferme les panneaux modaux et rend le focus au bouton qui les a ouverts. Le contour de focus de la touche reste visible sur les touches blanches, noires et colorées.
