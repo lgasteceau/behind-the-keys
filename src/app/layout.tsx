@@ -9,14 +9,23 @@ import "./globals.css";
 
 const title = "Behind the Keys";
 const description = translations.fr.description;
+const socialTitle = "Behind the Keys — Interactive piano harmony & improvisation lab";
+const socialDescription = "Free interactive piano lessons: understand intervals, chord construction, voice leading, Bach's Prelude in X-Ray mode, and improvise with real grand piano sound.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://behind-the-keys.vercel.app"),
   title,
   description,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", locale: "fr_FR", url: "/", siteName: title, title, description },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: title,
+    title: socialTitle,
+    description: socialDescription,
+  },
+  twitter: { card: "summary_large_image", title: socialTitle, description: socialDescription },
   appleWebApp: { capable: true, statusBarStyle: "default", title },
 };
 
