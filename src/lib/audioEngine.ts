@@ -1,4 +1,5 @@
 import * as Tone from "tone";
+import pianoSamples from "../../public/piano-samples.json";
 import { midiToNoteName } from "./musicTheory";
 
 let masterGain: Tone.Gain | undefined;
@@ -26,18 +27,7 @@ async function loadPiano(): Promise<void> {
   masterGain ??= new Tone.Gain(masterLevel).toDestination();
   const reverb = new Tone.Reverb({ decay: 1.8, wet: 0.18 }).connect(masterGain);
   const sampler = new Tone.Sampler({
-    baseUrl: "https://tonejs.github.io/audio/salamander/",
-    urls: {
-      C3: "C3.mp3",
-      "D#3": "Ds3.mp3",
-      "F#3": "Fs3.mp3",
-      A3: "A3.mp3",
-      C4: "C4.mp3",
-      "D#4": "Ds4.mp3",
-      "F#4": "Fs4.mp3",
-      A4: "A4.mp3",
-      C5: "C5.mp3",
-    },
+    ...pianoSamples,
     release: 1.2,
     volume: -9,
   }).connect(reverb);

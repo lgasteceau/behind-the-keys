@@ -34,3 +34,9 @@
 - La page ouvre `CourseHome` à chaque chargement. Son bouton reprend à la première leçon sans coche dans la progression locale, ou à la première leçon si toutes sont réussies. Les liens du plan ouvrent directement chaque leçon.
 - `CourseOutline` rend les mêmes chapitres, leçons et réussites dans l’accueil et dans le sommaire modal. Précédente suit l’ordre du programme. Le bouton de leçon suivante apparaît après réussite.
 - Les réglages de l’en-tête donnent accès au MIDI et à la réinitialisation de l’exercice. À faible largeur, le clavier conserve un seul SVG et son cadrage mobile permet d’accéder aux deux octaves. La portée utilise son propre dimensionnement.
+
+## Installation et fonctionnement hors ligne
+
+- Next.js génère le manifeste et les trois tailles d’icône à partir du même dessin. Le composant `ServiceWorker` enregistre `public/sw.js` au montage en production.
+- Le service worker privilégie le réseau pour la navigation et conserve la dernière page d’accueil dont les fichiers JavaScript, CSS et polices préchargées sont en cache. Les leçons et l’analyse partagent cette page.
+- `public/piano-samples.json` fournit la liste des échantillons au moteur audio et au service worker. Le premier chargement en ligne prépare le cache audio pour les sessions hors ligne.

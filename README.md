@@ -28,6 +28,10 @@ npm test       # Tests Vitest
 npm run build  # Build de production
 ```
 
+## Installer sur un téléphone
+
+Ouvre [Behind the Keys](https://behind-the-keys.vercel.app/) en ligne. Sur iOS, utilise **Partager → Sur l’écran d’accueil** dans Safari. Sur Android, ouvre le menu de Chrome et choisis **Installer l’application** ou **Ajouter à l’écran d’accueil**. Laisse la page ouverte le temps du premier chargement pour que l’application et les sons soient disponibles hors ligne.
+
 ## Contribuer
 
 Le projet utilise Next.js, TypeScript, Zustand et Tone.js. Le [glossaire](GLOSSARY.md) explique le vocabulaire musical et la [documentation d’architecture](docs/agents/architecture.md) décrit le code. Les conventions de contribution et de commit figurent dans [AGENTS.md](AGENTS.md).
