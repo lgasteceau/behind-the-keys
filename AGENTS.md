@@ -118,7 +118,7 @@ Ce dépôt utilise les conventions **matt-pocock-skills** :
 * **Documentation vivante (`docs/agents/`) :** Maintenir à jour `docs/agents/domain.md` (glossaire musical strict : MIDI, demi-tons, triades, renversements, degrés) et `docs/agents/architecture.md` à chaque évolution structurelle.
 * **TDD obligatoire sur la logique pure :** Toute fonction ajoutée ou modifiée dans `src/lib/musicTheory.ts` doit être développée en **TDD** (écrire les tests unitaires Vitest/Jest avant l'implémentation et vérifier qu'ils passent).
 * **Découpage vertical & autonomie :** Toujours découper le travail en tranches verticales complètes (Logique → Tests → UI → Vérification build) et les exécuter séquentiellement sans s'arrêter tant que le build et les tests ne sont pas au vert.
-* **Commits :** Commencer chaque message par un Gitmoji en caractère Unicode, puis suivre Conventional Commits au format `<emoji Unicode> type(scope): description` (scope facultatif). Exemples : `✨ feat(front): ajouter une vue` et `📝 docs: préciser l’installation`.
+* **Commits :** Rédiger tous les messages de commit en anglais. Commencer par un Gitmoji Unicode obligatoire et suivre le format Conventional Commits `<emoji> type(scope): English description`. Le scope est facultatif. Par exemple, `✨ feat(lessons): add chord inversion view` ou `📝 docs: clarify installation`.
 
 ## Agent skills
 
