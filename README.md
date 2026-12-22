@@ -7,7 +7,7 @@
 <p>See the harmony behind the notes.<br>Explore intervals, chords, and progressions in an interactive piano lab.</p>
 
 <p>
-  <strong><a href="https://behind-the-keys.vercel.app/">Open the live demo</a></strong><br>
+  <strong><a href="https://behind-the-keys.sourceae.dev/">Open the live demo</a></strong><br>
   Switch between English and French with the EN / FR selector in the app.
 </p>
 

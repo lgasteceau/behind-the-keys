@@ -13,7 +13,7 @@ const socialTitle = "Behind the Keys — Interactive piano harmony & improvisati
 const socialDescription = "Free interactive piano lessons: understand intervals, chord construction, voice leading, Bach's Prelude in X-Ray mode, and improvise with real grand piano sound.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://behind-the-keys.vercel.app"),
+  metadataBase: new URL("https://behind-the-keys.sourceae.dev"),
   title,
   description,
   alternates: { canonical: "/" },
