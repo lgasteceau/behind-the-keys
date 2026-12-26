@@ -1,5 +1,13 @@
 # AGENTS.md — Behind the Keys
 
+## Référentiel commun facultatif
+
+Lire le [README local](README.md) et les consignes du dossier concerné. Les commandes et conventions de ce dépôt priment. Si une copie autorisée de `sourceae-lab` est disponible, consulter en lecture seule `README.md#référentiel-interne` sur sa branche `main` pour les principes, le processus, la qualité, les modèles et la conservation. Depuis un worktree, utiliser la copie connue sans supposer de dossier voisin. Sans accès, poursuivre avec les documents locaux, sans clonage ni transfert de données.
+
+- Préserver les travaux en cours, les sources et les crédits. Vérifier les parcours touchés et consigner résultats, décisions et limites. Garder les captures représentatives, sans vidéo ni série intermédiaire par défaut.
+- Tests navigateur sans fenêtre avec profils de test isolés uniquement. Distinguer simulation et appareil réel. Signaler le matériel indisponible sans en faire un blocage.
+- Imports et synchronisations Timeline suspendus. Préserver les catalogues privés et les prises existantes. Obtenir un accord explicite avant envoi distant, publication, déploiement, dépense ou opération irréversible.
+
 ## 1. VISION & OBJECTIF DU PROJET
 * **Nom du projet :** **Behind the Keys**
 * **Concept :** Une application web éducative et interactive dédiée à la compréhension de l'harmonie musicale, des intervalles et de l'improvisation au piano.
