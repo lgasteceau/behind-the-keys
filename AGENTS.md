@@ -1,5 +1,11 @@
 # AGENTS.md — Behind the Keys
 
+## Tests selon le risque
+
+Suivre `sourceae-lab/QUALITE.md#quatre-niveaux-de-tests` si disponible. N1 exploration 15–30 s (preuve minimale), N2 itération 30–90 s (parcours touchés), N3 intégration 2–4 min (régressions étendues), N4 publication (couverture complète applicable, sans plafond). Budgets locaux indicatifs. Préserver les contrôles obligatoires et la CI.
+
+Montrer tôt le résultat. Réutiliser les preuves valides à contexte inchangé. Après correction, rejouer le cas et ses dépendances. Signaler niveau, résultats, reports et durée des tests séparée du temps total. Cibler la logique musicale et les gestes touchés. Maintenir le TDD obligatoire sur la théorie musicale.
+
 ## Référentiel commun facultatif
 
 Lire le [README local](README.md) et les consignes du dossier concerné. Les commandes et conventions de ce dépôt priment. Si une copie autorisée de `sourceae-lab` est disponible, consulter en lecture seule `README.md#référentiel-interne` sur sa branche `main` pour les principes, le processus, la qualité, les modèles et la conservation. Depuis un worktree, utiliser la copie connue sans supposer de dossier voisin. Sans accès, poursuivre avec les documents locaux, sans clonage ni transfert de données.
